@@ -9,12 +9,12 @@ defineProps<{ counts: Record<string, number> }>();
     <Head title="Dashboard" />
     <SchoolLayout>
         <h1 class="text-h5 mb-4">Dashboard</h1>
-        <v-row>
-            <v-col v-for="(value, label) in counts" :key="label" cols="12" sm="6" md="4">
-                <v-card>
-                    <v-card-text>
-                        <div class="text-medium-emphasis">{{ label }}</div>
-                        <div class="text-h4">{{ value }}</div>
+        <v-row dense>
+            <v-col v-for="(value, label) in counts" :key="label" cols="6" sm="6" md="4">
+                <v-card class="h-100">
+                    <v-card-text class="pa-3 pa-md-4">
+                        <div class="text-caption text-md-body-2 text-medium-emphasis text-truncate">{{ label }}</div>
+                        <div class="text-h5 text-md-h4 font-weight-medium mt-1">{{ value }}</div>
                     </v-card-text>
                 </v-card>
             </v-col>
