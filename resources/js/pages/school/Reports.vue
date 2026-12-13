@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import { reactive, watch } from 'vue';
+import { useDisplay } from 'vuetify';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+
+const { mdAndUp } = useDisplay();
 
 const props = defineProps<{
     rows: {
@@ -97,7 +100,7 @@ const rateColor = (r: number) => (r >= 90 ? 'success' : r >= 75 ? 'warning' : 'e
                         <v-btn variant="tonal" @click="reset">Reset</v-btn>
                     </v-col>
                 </v-row>
-                <div class="d-flex ga-2">
+                <div class="d-flex flex-wrap ga-2">
                     <v-btn prepend-icon="mdi-file-delimited" variant="tonal" @click="exportCsv">
                         Export CSV
                     </v-btn>
@@ -108,7 +111,7 @@ const rateColor = (r: number) => (r >= 90 ? 'success' : r >= 75 ? 'warning' : 'e
             </v-card-text>
         </v-card>
 
-        <v-card>
+        <v-card v-if="mdAndUp">
             <v-table density="comfortable">
                 <thead>
                     <tr>
@@ -143,5 +146,31 @@ const rateColor = (r: number) => (r >= 90 ? 'success' : r >= 75 ? 'warning' : 'e
                 </tbody>
             </v-table>
         </v-card>
+
+        <div v-else class="d-flex flex-column ga-2">
+            <v-card v-for="r in rows" :key="r.id" variant="elevated">
+                <v-card-text class="py-3">
+                    <div class="d-flex align-start justify-space-between ga-2 mb-2">
+                        <div class="min-w-0">
+                            <div class="text-subtitle-2 font-weight-medium text-truncate">{{ r.name }}</div>
+                            <div class="text-caption text-medium-emphasis">{{ r.student_number }}</div>
+                        </div>
+                        <v-chip :color="rateColor(r.rate)" size="small">{{ r.rate }}%</v-chip>
+                    </div>
+                    <div class="d-flex flex-wrap ga-2 text-caption">
+                        <v-chip size="x-small" color="success" variant="tonal">Present: {{ r.present }}</v-chip>
+                        <v-chip size="x-small" color="error" variant="tonal">Absent: {{ r.absent }}</v-chip>
+                        <v-chip size="x-small" color="warning" variant="tonal">Late: {{ r.late }}</v-chip>
+                        <v-chip size="x-small" color="info" variant="tonal">Excused: {{ r.excused }}</v-chip>
+                        <v-chip size="x-small" variant="tonal">Total: {{ r.total }}</v-chip>
+                    </div>
+                </v-card-text>
+            </v-card>
+            <v-card v-if="!rows.length">
+                <v-card-text class="text-center text-medium-emphasis pa-6">
+                    No attendance records match these filters.
+                </v-card-text>
+            </v-card>
+        </div>
     </SchoolLayout>
 </template>
