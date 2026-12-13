@@ -825,9 +825,17 @@ class SchoolApiController extends Controller
             $user->teacher?->update(['is_active' => true]);
         });
 
-        $user->notify(new RegistrationConfirmedNotification($password));
+        $emailSent = true;
+
+        try {
+            $user->notify(new RegistrationConfirmedNotification($password));
+        } catch (\Throwable $e) {
+            report($e);
+            $emailSent = false;
+        }
 
         return response()->json([
+            'email_sent' => $emailSent,
             'generated' => [
                 'name' => $user->name,
                 'email' => $user->email,

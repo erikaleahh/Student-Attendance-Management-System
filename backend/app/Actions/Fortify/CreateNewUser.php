@@ -77,7 +77,11 @@ class CreateNewUser implements CreatesNewUsers
             ->get();
 
         if ($admins->isNotEmpty()) {
-            Notification::send($admins, new NewUserRegisteredNotification($user));
+            try {
+                Notification::send($admins, new NewUserRegisteredNotification($user));
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         return $user;
