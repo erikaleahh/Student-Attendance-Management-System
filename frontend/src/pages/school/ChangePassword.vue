@@ -58,7 +58,7 @@ const save = async () => {
 
         <v-alert v-if="errorMessage" type="error" class="mb-4" :text="errorMessage" />
 
-        <v-card max-width="480" class="w-100">
+        <v-card max-width="480" style="width: 100%">
             <v-card-text>
                 <v-alert v-if="req.message.value" type="warning" density="compact" class="mb-3" :text="req.message.value" />
                 <v-text-field
