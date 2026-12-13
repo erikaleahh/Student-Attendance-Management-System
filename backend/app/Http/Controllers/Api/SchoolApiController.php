@@ -207,17 +207,17 @@ class SchoolApiController extends Controller
 
         $password = ! empty($data['email']) ? NumberGenerator::password() : null;
 
-        DB::transaction(function () use ($data, $password): void {
-            $userId = null;
+        $user = DB::transaction(function () use ($data, $password): ?User {
+            $createdUser = null;
 
             if ($password) {
-                $userId = User::create([
+                $createdUser = User::create([
                     'name' => "{$data['first_name']} {$data['last_name']}",
                     'email' => $data['email'],
                     'password' => $password,
                     'role' => 'student',
                     'must_change_password' => true,
-                ])->id;
+                ]);
             }
 
             Student::create([
@@ -226,11 +226,18 @@ class SchoolApiController extends Controller
                 'last_name' => $data['last_name'],
                 'gender' => $data['gender'] ?? null,
                 'section_id' => $data['section_id'],
-                'user_id' => $userId,
+                'user_id' => $createdUser?->id,
             ]);
+
+            return $createdUser;
         });
 
+        $emailSent = $user && $password
+            ? $this->sendCredentials($user, $password, 'Your Student Account Credentials', 'Your student account has been created by an administrator.')
+            : false;
+
         return response()->json([
+            'email_sent' => $emailSent,
             'generated' => $password ? [
                 'name' => "{$data['first_name']} {$data['last_name']}",
                 'email' => $data['email'],
@@ -262,7 +269,7 @@ class SchoolApiController extends Controller
 
         $password = NumberGenerator::password();
 
-        DB::transaction(function () use ($data, $student, $password): void {
+        $user = DB::transaction(function () use ($data, $student, $password): User {
             $user = User::create([
                 'name' => "{$student->first_name} {$student->last_name}",
                 'email' => $data['email'],
@@ -272,9 +279,14 @@ class SchoolApiController extends Controller
             ]);
 
             $student->update(['user_id' => $user->id]);
+
+            return $user;
         });
 
+        $emailSent = $this->sendCredentials($user, $password, 'Your Student Account Credentials', 'Your student login has been created by an administrator.');
+
         return response()->json([
+            'email_sent' => $emailSent,
             'generated' => [
                 'name' => "{$student->first_name} {$student->last_name}",
                 'email' => $data['email'],
@@ -596,7 +608,7 @@ class SchoolApiController extends Controller
 
         $password = NumberGenerator::password();
 
-        DB::transaction(function () use ($data, $password): void {
+        $user = DB::transaction(function () use ($data, $password): User {
             $user = User::create([
                 'name' => "{$data['first_name']} {$data['last_name']}",
                 'email' => $data['email'],
@@ -611,9 +623,14 @@ class SchoolApiController extends Controller
                 'last_name' => $data['last_name'],
                 'user_id' => $user->id,
             ]);
+
+            return $user;
         });
 
+        $emailSent = $this->sendCredentials($user, $password, 'Your Teacher Account Credentials', 'Your teacher account has been created by an administrator.');
+
         return response()->json([
+            'email_sent' => $emailSent,
             'generated' => [
                 'name' => "{$data['first_name']} {$data['last_name']}",
                 'email' => $data['email'],
@@ -825,14 +842,7 @@ class SchoolApiController extends Controller
             $user->teacher?->update(['is_active' => true]);
         });
 
-        $emailSent = true;
-
-        try {
-            $user->notify(new RegistrationConfirmedNotification($password));
-        } catch (\Throwable $e) {
-            report($e);
-            $emailSent = false;
-        }
+        $emailSent = $this->sendCredentials($user, $password);
 
         return response()->json([
             'email_sent' => $emailSent,
@@ -882,13 +892,38 @@ class SchoolApiController extends Controller
             'must_change_password' => true,
         ]);
 
+        $emailSent = $this->sendCredentials(
+            $user,
+            $password,
+            'Your Temporary Password',
+            'An administrator has generated a new temporary password for your account.',
+        );
+
         return response()->json([
+            'email_sent' => $emailSent,
             'generated' => [
                 'name' => $user->name,
                 'email' => $user->email,
                 'password' => $password,
             ],
         ]);
+    }
+
+    private function sendCredentials(
+        User $user,
+        string $password,
+        string $subject = 'Your Account Has Been Confirmed',
+        ?string $intro = null,
+    ): bool {
+        try {
+            $user->notify(new RegistrationConfirmedNotification($password, $subject, $intro));
+
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
     }
 
     public function destroyUser(Request $request, User $user): JsonResponse

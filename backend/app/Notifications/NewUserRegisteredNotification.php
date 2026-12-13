@@ -24,6 +24,7 @@ class NewUserRegisteredNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $role = ucfirst($this->registeredUser->role);
+        $frontend = rtrim((string) (collect(config('cors.allowed_origins'))->first(fn ($o) => $o !== '*') ?? url('/')), '/');
 
         return (new MailMessage)
             ->subject("New {$role} Registration: {$this->registeredUser->name}")
@@ -31,7 +32,7 @@ class NewUserRegisteredNotification extends Notification
             ->line("A new {$this->registeredUser->role} account has registered and is awaiting your confirmation.")
             ->line("Name: {$this->registeredUser->name}")
             ->line("Email: {$this->registeredUser->email}")
-            ->action('Review Pending Registrations', url('/school/users'))
+            ->action('Review Pending Registrations', "{$frontend}/school/users")
             ->line('Confirming the account will activate it and email an auto-generated numeric password to the user.');
     }
 }
