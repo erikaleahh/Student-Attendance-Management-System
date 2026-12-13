@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { useDisplay } from 'vuetify';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { useRequiredFields } from '@/composables/useRequiredFields';
+
+const { mdAndUp } = useDisplay();
 
 defineProps<{
     subjects: { id: number; subject_code: string; subject_name: string; units: string; schedules_count: number }[];
@@ -55,8 +58,8 @@ const remove = (id: number) => {
                     <v-col cols="12" md="2">
                         <v-text-field v-model="form.units" type="number" label="Units" :error-messages="req.err('units')" />
                     </v-col>
-                    <v-col cols="12" md="2">
-                        <v-btn color="primary" :loading="form.processing" @click="add">Add</v-btn>
+                    <v-col cols="12" md="2" class="d-flex align-center">
+                        <v-btn color="primary" :block="!mdAndUp" :loading="form.processing" @click="add">Add</v-btn>
                     </v-col>
                 </v-row>
             </v-card-text>
@@ -64,7 +67,7 @@ const remove = (id: number) => {
 
         <v-alert v-if="deleteError" type="error" class="mb-4" :text="deleteError" />
 
-        <v-card>
+        <v-card v-if="mdAndUp">
             <v-table density="comfortable">
                 <thead>
                     <tr><th>Code</th><th>Name</th><th>Units</th><th>Schedules</th><th></th></tr>
@@ -82,5 +85,21 @@ const remove = (id: number) => {
                 </tbody>
             </v-table>
         </v-card>
+
+        <div v-else class="d-flex flex-column ga-2">
+            <v-card v-for="s in subjects" :key="s.id" variant="elevated">
+                <v-card-text class="py-3">
+                    <div class="d-flex align-start justify-space-between ga-2">
+                        <div class="min-w-0">
+                            <div class="text-subtitle-1 font-weight-medium text-truncate">{{ s.subject_name }}</div>
+                            <div class="text-body-2 text-medium-emphasis">
+                                {{ s.subject_code }} · {{ s.units }} units · {{ s.schedules_count }} schedule(s)
+                            </div>
+                        </div>
+                        <v-btn icon="mdi-delete" size="small" variant="text" color="error" @click="remove(s.id)" />
+                    </div>
+                </v-card-text>
+            </v-card>
+        </div>
     </SchoolLayout>
 </template>
