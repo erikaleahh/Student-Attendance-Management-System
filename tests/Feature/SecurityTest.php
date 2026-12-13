@@ -95,8 +95,13 @@ it('lets admins open admin pages', function (string $url) {
     $this->actingAs(secUser('admin'))->get($url)->assertOk();
 })->with(['/school', '/school/users', '/school/audit', '/school/reports', '/school/subjects']);
 
-it('has no public registration', function () {
-    $this->get('/register')->assertNotFound();
+it('blocks self-registration as admin', function () {
+    $this->post('/register', [
+        'role' => 'admin',
+        'first_name' => 'Fake',
+        'last_name' => 'Admin',
+        'email' => 'fake.admin@example.com',
+    ])->assertSessionHasErrors('role');
 });
 
 it('logs out deactivated users', function () {
@@ -200,4 +205,98 @@ it('requires a reason to change saved attendance', function () {
         ->assertSessionHasNoErrors();
 
     expect(Attendance::first()->status)->toBe('Absent');
+});
+
+it('deactivates teacher on delete and reactivates when user is activated', function () {
+    $admin = secUser('admin');
+    [$teacherUser, $teacher] = secTeacher();
+
+    $this->actingAs($admin)
+        ->delete("/school/setup/teachers/{$teacher->id}")
+        ->assertSessionHasNoErrors();
+
+    expect(Teacher::find($teacher->id))->not->toBeNull()
+        ->and(Teacher::find($teacher->id)->is_active)->toBeFalse()
+        ->and(User::find($teacherUser->id)->is_active)->toBeFalse();
+
+    $this->actingAs($admin)
+        ->put("/school/users/{$teacherUser->id}/status")
+        ->assertSessionHasNoErrors();
+
+    expect(Teacher::find($teacher->id)->is_active)->toBeTrue()
+        ->and(User::find($teacherUser->id)->is_active)->toBeTrue();
+});
+
+it('deactivates student on delete and reactivates when user is activated', function () {
+    $admin = secUser('admin');
+    $studentUser = secUser('student');
+    $student = Student::create([
+        'student_number' => '2026-9999',
+        'first_name' => 'Test',
+        'last_name' => 'Student',
+        'user_id' => $studentUser->id,
+    ]);
+
+    $this->actingAs($admin)
+        ->delete("/school/students/{$student->id}")
+        ->assertSessionHasNoErrors();
+
+    expect(Student::find($student->id))->not->toBeNull()
+        ->and(Student::find($student->id)->is_active)->toBeFalse()
+        ->and(User::find($studentUser->id)->is_active)->toBeFalse();
+
+    $this->actingAs($admin)
+        ->put("/school/users/{$studentUser->id}/status")
+        ->assertSessionHasNoErrors();
+
+    expect(Student::find($student->id)->is_active)->toBeTrue()
+        ->and(User::find($studentUser->id)->is_active)->toBeTrue();
+});
+
+it('blocks non-admins from deleting teachers', function () {
+    [$teacherUser, $teacher] = secTeacher();
+
+    $this->actingAs($teacherUser)
+        ->delete("/school/setup/teachers/{$teacher->id}")
+        ->assertForbidden();
+});
+
+it('lets admins delete users except themselves', function () {
+    $admin = secUser('admin');
+    $orphan = secUser('student');
+
+    $this->actingAs($admin)
+        ->delete("/school/users/{$admin->id}")
+        ->assertSessionHasErrors('user');
+    expect(User::find($admin->id))->not->toBeNull();
+
+    $this->actingAs($admin)
+        ->delete("/school/users/{$orphan->id}")
+        ->assertSessionHasNoErrors();
+    expect(User::find($orphan->id))->toBeNull();
+});
+
+it('lets admins assign a section to a student and blocks non-admins', function () {
+    $admin = secUser('admin');
+    [$teacher] = secTeacher();
+    $section = Section::create([
+        'section_name' => 'Grade 10 - Bonifacio',
+        'year_level' => 'Grade 10',
+        'school_year' => '2026-2027',
+    ]);
+    $student = Student::create([
+        'student_number' => '2026-8888',
+        'first_name' => 'Angelo',
+        'last_name' => 'Ang',
+    ]);
+
+    $this->actingAs($teacher)
+        ->put("/school/students/{$student->id}/section", ['section_id' => $section->id])
+        ->assertForbidden();
+
+    $this->actingAs($admin)
+        ->put("/school/students/{$student->id}/section", ['section_id' => $section->id])
+        ->assertSessionHasNoErrors();
+
+    expect($student->fresh()->section_id)->toBe($section->id);
 });

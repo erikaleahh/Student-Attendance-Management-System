@@ -12,10 +12,17 @@ const me = computed(() => (page.props as any).auth?.user?.id);
 const error = computed(() => (page.props as any).errors?.user);
 
 const search = ref('');
+const pendingCount = computed(() => props.users.filter((u) => !u.is_active).length);
 const filtered = computed(() => {
     const q = search.value.toLowerCase();
     return props.users.filter((u) => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
 });
+
+const confirmRegistration = (u: { id: number; name: string; email: string }) => {
+    if (confirm(`Confirm ${u.name} and email an auto-generated numeric password to ${u.email}?`)) {
+        router.put(`/school/users/${u.id}/confirm`, {}, { preserveScroll: true });
+    }
+};
 
 const changeRole = (id: number, role: string) =>
     router.put(`/school/users/${id}/role`, { role }, { preserveScroll: true });
@@ -27,6 +34,12 @@ const resetPassword = (u: { id: number; name: string }) => {
         router.put(`/school/users/${u.id}/password`, {}, { preserveScroll: true });
     }
 };
+
+const deleteUser = (u: { id: number; name: string }) => {
+    if (confirm(`Delete user account ${u.name}?`)) {
+        router.delete(`/school/users/${u.id}`, { preserveScroll: true });
+    }
+};
 </script>
 
 <template>
@@ -35,6 +48,10 @@ const resetPassword = (u: { id: number; name: string }) => {
         <h1 class="text-h5 mb-4">User Accounts</h1>
 
         <v-alert v-if="error" type="error" class="mb-4" :text="error" />
+
+        <v-alert v-if="pendingCount > 0" type="warning" variant="tonal" class="mb-4">
+            {{ pendingCount }} pending registration(s) awaiting confirmation. Confirming activates the account and emails an auto-generated numeric password.
+        </v-alert>
 
         <v-text-field v-model="search" label="Search name or email" prepend-inner-icon="mdi-magnify" class="mb-2" style="max-width: 360px" />
 
@@ -69,7 +86,27 @@ const resetPassword = (u: { id: number; name: string }) => {
                             />
                         </td>
                         <td class="text-right">
+                            <v-btn
+                                v-if="!u.is_active"
+                                color="success"
+                                size="small"
+                                variant="tonal"
+                                prepend-icon="mdi-email-check"
+                                class="mr-2"
+                                @click="confirmRegistration(u)"
+                            >
+                                Confirm & Email
+                            </v-btn>
                             <v-btn icon="mdi-lock-reset" size="small" variant="text" title="Generate temporary password" @click="resetPassword(u)" />
+                            <v-btn
+                                icon="mdi-delete"
+                                size="small"
+                                color="error"
+                                variant="text"
+                                title="Delete user"
+                                :disabled="u.id === me"
+                                @click="deleteUser(u)"
+                            />
                         </td>
                     </tr>
                 </tbody>

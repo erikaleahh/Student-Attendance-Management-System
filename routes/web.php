@@ -45,6 +45,7 @@ Route::middleware(['auth', EnsureUserIsActive::class, EnsureRole::class.':admin,
 // Admin only
 Route::middleware(['auth', EnsureUserIsActive::class, EnsureRole::class.':admin'])->prefix('school')->group(function () {
     Route::post('students', [SchoolController::class, 'storeStudent']);
+    Route::put('students/{student}/section', [SchoolController::class, 'updateStudentSection']);
     Route::post('students/{student}/login', [SchoolController::class, 'createStudentLogin']);
     Route::delete('students/{student}', [SchoolController::class, 'destroyStudent']);
 
@@ -55,14 +56,17 @@ Route::middleware(['auth', EnsureUserIsActive::class, EnsureRole::class.':admin'
     Route::get('setup', [ManageController::class, 'setup']);
     Route::post('setup/sections', [ManageController::class, 'storeSection']);
     Route::post('setup/teachers', [ManageController::class, 'storeTeacher']);
+    Route::delete('setup/teachers/{teacher}', [ManageController::class, 'destroyTeacher']);
 
     Route::post('schedules', [ManageController::class, 'storeSchedule']);
     Route::delete('schedules/{schedule}', [ManageController::class, 'destroySchedule']);
 
     Route::get('users', [UserController::class, 'index']);
+    Route::put('users/{user}/confirm', [UserController::class, 'confirmRegistration']);
     Route::put('users/{user}/role', [UserController::class, 'updateRole']);
     Route::put('users/{user}/status', [UserController::class, 'toggleActive']);
     Route::put('users/{user}/password', [UserController::class, 'resetPassword']);
+    Route::delete('users/{user}', [UserController::class, 'destroy']);
 
     Route::get('audit', [SchoolController::class, 'auditLog']);
 });

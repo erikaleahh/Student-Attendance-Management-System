@@ -10,8 +10,15 @@ class Student extends Model
 {
     protected $fillable = [
         'student_number', 'first_name', 'last_name', 'middle_name',
-        'gender', 'section_id', 'user_id',
+        'gender', 'section_id', 'user_id', 'is_active',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+        ];
+    }
 
     public function section(): BelongsTo
     {

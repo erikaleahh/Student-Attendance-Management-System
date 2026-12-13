@@ -45,6 +45,7 @@ class SchoolController extends Controller
 
     return Inertia::render('school/Students', [
         'students' => Student::with('section:id,section_name')
+            ->where('is_active', true)
             ->when($isTeacher, fn ($q) => $q->whereIn('section_id', $sectionIds))
             ->orderBy('last_name')->orderBy('first_name')->get(),
         'sections' => Section::orderBy('section_name')
@@ -63,7 +64,7 @@ class SchoolController extends Controller
         'email' => 'nullable|email|max:150|unique:users,email',
     ]);
 
-    $password = ! empty($data['email']) ? Str::password(10, symbols: false) : null;
+    $password = ! empty($data['email']) ? NumberGenerator::password() : null;
 
     DB::transaction(function () use ($data, $password) {
         $userId = null;
@@ -97,6 +98,17 @@ class SchoolController extends Controller
         : back();
 }
 
+public function updateStudentSection(Request $request, Student $student)
+{
+    $data = $request->validate([
+        'section_id' => 'nullable|exists:sections,id',
+    ]);
+
+    $student->update(['section_id' => $data['section_id'] ?? null]);
+
+    return back();
+}
+
 public function createStudentLogin(Request $request, Student $student)
 {
     if ($student->user_id) {
@@ -111,7 +123,7 @@ public function createStudentLogin(Request $request, Student $student)
         return back()->withErrors(['login' => $v->errors()->first()]);
     }
 
-    $password = Str::password(10, symbols: false);
+    $password = NumberGenerator::password();
 
     DB::transaction(function () use ($request, $student, $password) {
         $user = User::create([
@@ -187,13 +199,10 @@ public function myAttendance(Request $request)
 
     public function destroyStudent(Student $student)
     {
-        if ($student->attendances()->exists()) {
-            return back()->withErrors([
-                'delete' => 'This student has attendance records and cannot be deleted.',
-            ]);
-        }
-
-        $student->delete();
+        DB::transaction(function () use ($student): void {
+            $student->update(['is_active' => false]);
+            $student->user?->update(['is_active' => false]);
+        });
 
         return back();
     }

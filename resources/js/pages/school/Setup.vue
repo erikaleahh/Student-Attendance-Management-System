@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { useRequiredFields } from '@/composables/useRequiredFields';
 
@@ -38,6 +39,15 @@ const addTeacher = () => {
             teacherReq.reset();
         },
     });
+};
+
+const page = usePage();
+const deleteError = computed(() => (page.props as any).errors?.delete);
+
+const deleteTeacher = (t: { id: number; first_name: string; last_name: string }) => {
+    if (confirm(`Deactivate teacher ${t.first_name} ${t.last_name}?`)) {
+        router.delete(`/school/setup/teachers/${t.id}`, { preserveScroll: true });
+    }
 };
 </script>
 
@@ -82,13 +92,17 @@ const addTeacher = () => {
                     </v-card-text>
                 </v-card>
                 <v-card>
+                    <v-alert v-if="deleteError" type="error" density="compact" class="ma-3" :text="deleteError" />
                     <v-table density="compact">
-                        <thead><tr><th>No.</th><th>Name</th><th>Email</th></tr></thead>
+                        <thead><tr><th>No.</th><th>Name</th><th>Email</th><th></th></tr></thead>
                         <tbody>
                             <tr v-for="t in teachers" :key="t.id">
                                 <td>{{ t.employee_number }}</td>
                                 <td>{{ t.last_name }}, {{ t.first_name }}</td>
                                 <td>{{ t.user?.email }}</td>
+                                <td class="text-right">
+                                    <v-btn icon="mdi-delete" size="small" color="error" variant="text" title="Delete teacher" @click="deleteTeacher(t)" />
+                                </td>
                             </tr>
                         </tbody>
                     </v-table>

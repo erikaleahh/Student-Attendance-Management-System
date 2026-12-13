@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -20,6 +21,9 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'generated' => fn () => $request->session()->get('generated'),
+            'pendingRegistrations' => fn () => $request->user()?->isAdmin()
+                ? User::where('is_active', false)->count()
+                : 0,
             'auth' => [
                 'user' => $request->user()?->only([
                     'id',

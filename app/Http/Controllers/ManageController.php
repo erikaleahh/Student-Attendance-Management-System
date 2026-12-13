@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AttendanceLog;
+use App\Models\AttendanceSession;
 use App\Models\ClassSchedule;
 use App\Models\Section;
 use App\Models\Subject;
@@ -54,7 +56,7 @@ class ManageController extends Controller
     {
         return Inertia::render('school/Setup', [
             'sections' => Section::orderBy('section_name')->get(),
-            'teachers' => Teacher::with('user:id,email')->orderBy('last_name')->get(),
+            'teachers' => Teacher::with('user:id,email')->where('is_active', true)->orderBy('last_name')->get(),
         ]);
     }
 
@@ -79,7 +81,7 @@ class ManageController extends Controller
         'email' => 'required|email|max:150|unique:users,email',
     ]);
 
-    $password = Str::password(10, symbols: false);
+    $password = NumberGenerator::password();
 
     DB::transaction(function () use ($data, $password) {
         $user = User::create([
@@ -104,6 +106,16 @@ class ManageController extends Controller
         'password' => $password,
     ]);
 }
+
+    public function destroyTeacher(Teacher $teacher)
+    {
+        DB::transaction(function () use ($teacher): void {
+            $teacher->update(['is_active' => false]);
+            $teacher->user?->update(['is_active' => false]);
+        });
+
+        return back();
+    }
 
     // ---------- Schedules (admin creates, teachers edit their own) ----------
 

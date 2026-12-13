@@ -49,6 +49,10 @@ const createLogin = (id: number) => {
     if (!email) return;
     router.post(`/school/students/${id}/login`, { email }, { preserveScroll: true });
 };
+
+const updateSection = (id: number, section_id: number | null) => {
+    router.put(`/school/students/${id}/section`, { section_id }, { preserveScroll: true });
+};
 </script>
 
 <template>
@@ -113,7 +117,21 @@ const createLogin = (id: number) => {
                         <td>{{ s.student_number }}</td>
                         <td>{{ s.last_name }}, {{ s.first_name }}</td>
                         <td>{{ s.gender }}</td>
-                        <td>{{ s.section?.section_name }}</td>
+                        <td style="width: 220px">
+                            <v-select
+                                v-if="isAdmin"
+                                :model-value="s.section_id"
+                                :items="sections"
+                                item-title="section_name"
+                                item-value="id"
+                                placeholder="Select section"
+                                density="compact"
+                                hide-details
+                                clearable
+                                @update:model-value="(v: number | null) => updateSection(s.id, v)"
+                            />
+                            <span v-else>{{ s.section?.section_name ?? '—' }}</span>
+                        </td>
                         <td>
                             <v-icon v-if="s.user_id" color="success" icon="mdi-check-circle" />
                             <span v-else class="text-medium-emphasis">none</span>

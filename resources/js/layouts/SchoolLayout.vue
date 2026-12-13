@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue';
 const page = usePage();
 const user = computed(() => (page.props as any).auth?.user);
 const role = computed(() => user.value?.role);
+const pendingRegistrations = computed(() => Number((page.props as any).pendingRegistrations ?? 0));
 
 const items = computed(() => {
     if (role.value === 'student') {
@@ -79,7 +80,11 @@ const copy = async () => {
                     :prepend-icon="item.icon"
                     :active="isActive(item.href)"
                     @click="router.visit(item.href)"
-                />
+                >
+                    <template v-if="item.href === '/school/users' && pendingRegistrations > 0" #append>
+                        <v-badge :content="pendingRegistrations" color="warning" inline />
+                    </template>
+                </v-list-item>
             </v-list>
             <template #append>
                 <div class="pa-3">

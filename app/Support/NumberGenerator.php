@@ -35,4 +35,15 @@ class NumberGenerator
 
         return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
+
+    public static function password(int $length = 10): string
+    {
+        $digits = '';
+
+        for ($i = 0; $i < $length; $i++) {
+            $digits .= (string) random_int(0, 9);
+        }
+
+        return $digits;
+    }
 }
