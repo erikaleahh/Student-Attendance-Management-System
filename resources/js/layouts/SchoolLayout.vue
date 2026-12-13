@@ -4,16 +4,26 @@ import { computed, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 
 const { mdAndUp } = useDisplay();
-const drawer = ref(mdAndUp.value);
+const drawer = ref(false);
 
 watch(mdAndUp, (isDesktop) => {
-    drawer.value = isDesktop;
+    if (isDesktop) {
+        drawer.value = false;
+    }
 });
 
 const page = usePage();
 const user = computed(() => (page.props as any).auth?.user);
 const role = computed(() => user.value?.role);
 const pendingRegistrations = computed(() => Number((page.props as any).pendingRegistrations ?? 0));
+const initials = computed(() => {
+    const name = String(user.value?.name ?? 'U').trim();
+    return name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((p: string) => p[0]?.toUpperCase() ?? '')
+        .join('');
+});
 
 const navigate = (href: string) => {
     if (!mdAndUp.value) {
@@ -83,33 +93,39 @@ const copy = async () => {
 </script>
 
 <template>
-    <v-app>
-        <v-app-bar v-if="!mdAndUp" density="comfortable" border="b" flat>
-            <v-app-bar-nav-icon @click="drawer = !drawer" />
-            <v-app-bar-title class="text-subtitle-1 font-weight-medium">Attendance System</v-app-bar-title>
-            <v-btn
-                v-if="role === 'admin' && pendingRegistrations > 0"
-                icon
-                variant="text"
-                title="Pending registrations"
-                @click="navigate('/school/users')"
-            >
-                <v-badge :content="pendingRegistrations" color="warning">
-                    <v-icon icon="mdi-account-clock" />
-                </v-badge>
-            </v-btn>
-        </v-app-bar>
+    <v-app theme="light" style="background-color: #f4f7fb">
+        <v-navigation-drawer
+            :model-value="mdAndUp ? true : drawer"
+            :permanent="mdAndUp"
+            :temporary="!mdAndUp"
+            width="256"
+            color="#0f2544"
+            theme="dark"
+            border="0"
+            @update:model-value="(val: boolean) => { if (!mdAndUp) drawer = val; }"
+        >
+            <div class="pa-4 text-center">
+                <v-avatar color="rgba(255,255,255,0.12)" size="44" class="mb-2">
+                    <v-icon icon="mdi-school" size="24" color="white" />
+                </v-avatar>
+                <div class="text-subtitle-1 font-weight-bold text-white tracking-wide">SAMS</div>
+                <div class="text-caption" style="color: rgba(255, 255, 255, 0.7); line-height: 1.25">
+                    Student Attendance<br />Management System
+                </div>
+            </div>
 
-        <v-navigation-drawer v-model="drawer" :permanent="mdAndUp" :temporary="!mdAndUp" width="260">
-            <v-list-item :title="user?.name" :subtitle="user?.role" class="py-4" />
-            <v-divider />
-            <v-list nav>
+            <v-divider style="border-color: rgba(255, 255, 255, 0.12)" class="mx-3 mb-2" />
+
+            <v-list nav density="compact" class="px-3">
                 <v-list-item
                     v-for="item in items"
                     :key="item.href"
                     :title="item.title"
                     :prepend-icon="item.icon"
                     :active="isActive(item.href)"
+                    active-class="sams-nav-active"
+                    rounded="lg"
+                    class="mb-1"
                     @click="navigate(item.href)"
                 >
                     <template v-if="item.href === '/school/users' && pendingRegistrations > 0" #append>
@@ -117,14 +133,40 @@ const copy = async () => {
                     </template>
                 </v-list-item>
             </v-list>
+
             <template #append>
                 <div class="pa-3">
-                    <v-btn block variant="tonal" prepend-icon="mdi-logout" @click="logout">Log out</v-btn>
+                    <v-btn
+                        block
+                        variant="tonal"
+                        color="white"
+                        prepend-icon="mdi-logout"
+                        rounded="lg"
+                        @click="logout"
+                    >
+                        Log out
+                    </v-btn>
                 </div>
             </template>
         </v-navigation-drawer>
 
-        <v-main>
+        <v-app-bar color="white" density="comfortable" flat style="border-bottom: 1px solid #e5e7eb">
+            <v-app-bar-nav-icon v-if="!mdAndUp" @click="drawer = !drawer" />
+
+            <div class="d-flex align-center ga-2 pl-2 pl-md-4">
+                <v-avatar color="primary" size="34" class="text-caption font-weight-bold text-white">
+                    {{ initials }}
+                </v-avatar>
+                <div class="text-left" style="line-height: 1.2">
+                    <div class="text-body-2 font-weight-medium text-grey-darken-4">{{ user?.name }}</div>
+                    <div class="text-caption text-medium-emphasis text-capitalize">{{ user?.role }}</div>
+                </div>
+            </div>
+
+            <v-spacer />
+        </v-app-bar>
+
+        <v-main style="background-color: #f4f7fb">
             <v-container fluid class="pa-3 pa-md-6">
                 <slot />
             </v-container>
@@ -151,3 +193,10 @@ const copy = async () => {
         </v-dialog>
     </v-app>
 </template>
+
+<style scoped>
+:deep(.sams-nav-active) {
+    background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+}
+</style>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attendance;
+use App\Models\AttendanceLog;
 use App\Models\AttendanceSession;
 use App\Models\ClassSchedule;
 use App\Models\Section;
@@ -92,6 +93,39 @@ class ReportController extends Controller
                 'rate' => round($r->attended / $r->total * 100, 1),
             ]);
 
+        $recentActivity = AttendanceLog::with(['attendance.student', 'attendance.session.schedule.subject', 'user'])
+            ->when($user->role === 'teacher', fn ($q) => $q->whereHas(
+                'attendance.session.schedule',
+                fn ($s) => $s->where('teacher_id', $user->teacher?->id ?? 0),
+            ))
+            ->latest('created_at')
+            ->limit(5)
+            ->get()
+            ->map(fn ($log) => [
+                'id' => $log->id,
+                'action' => $log->action,
+                'student' => $log->attendance?->student
+                    ? "{$log->attendance->student->first_name} {$log->attendance->student->last_name}"
+                    : 'Student',
+                'subject' => $log->attendance?->session?->schedule?->subject?->subject_name ?? 'Class',
+                'status' => $log->new_status,
+                'when' => $log->created_at?->diffForHumans() ?? '',
+            ]);
+
+        $upcomingClasses = ClassSchedule::with(['subject:id,subject_name', 'section:id,section_name'])
+            ->where('day', now()->englishDayOfWeek)
+            ->when($user->role === 'teacher', fn ($q) => $q->where('teacher_id', $user->teacher?->id ?? 0))
+            ->orderBy('start_time')
+            ->limit(5)
+            ->get()
+            ->map(fn ($c) => [
+                'id' => $c->id,
+                'subject' => $c->subject?->subject_name ?? 'Subject',
+                'section' => $c->section?->section_name ?? 'Section',
+                'time' => substr((string) $c->start_time, 0, 5).' - '.substr((string) $c->end_time, 0, 5),
+                'room' => $c->room,
+            ]);
+
         return Inertia::render('school/Dashboard', [
             'counts' => $counts,
             'today' => $todayCounts,
@@ -99,6 +133,8 @@ class ReportController extends Controller
             'rate30' => $overall && $overall->total ? round($overall->attended / $overall->total * 100, 1) : null,
             'trend' => $trend,
             'low' => $low,
+            'recentActivity' => $recentActivity,
+            'upcomingClasses' => $upcomingClasses,
         ]);
     }
 
