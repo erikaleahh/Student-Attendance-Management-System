@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { useDisplay } from 'vuetify';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { useRequiredFields } from '@/composables/useRequiredFields';
+
+const { mdAndUp } = useDisplay();
 
 defineProps<{
     students: any[];
@@ -91,8 +94,8 @@ const updateSection = (id: number, section_id: number | null) => {
                             :error-messages="form.errors.email"
                         />
                     </v-col>
-                    <v-col cols="12" md="2">
-                        <v-btn color="primary" :loading="form.processing" @click="add">Add</v-btn>
+                    <v-col cols="12" md="2" class="d-flex align-center">
+                        <v-btn color="primary" :block="!mdAndUp" :loading="form.processing" @click="add">Add</v-btn>
                     </v-col>
                 </v-row>
             </v-card-text>
@@ -100,7 +103,7 @@ const updateSection = (id: number, section_id: number | null) => {
 
         <v-alert v-if="alertError" type="error" class="mb-4" :text="alertError" />
 
-        <v-card>
+        <v-card v-if="mdAndUp">
             <v-table density="comfortable">
                 <thead>
                     <tr>
@@ -146,5 +149,65 @@ const updateSection = (id: number, section_id: number | null) => {
                 </tbody>
             </v-table>
         </v-card>
+
+        <div v-else class="d-flex flex-column ga-3">
+            <v-card v-for="s in students" :key="s.id" variant="elevated">
+                <v-card-text class="pb-2">
+                    <div class="d-flex align-start justify-space-between ga-2">
+                        <div class="min-w-0">
+                            <div class="text-subtitle-1 font-weight-medium text-truncate">
+                                {{ s.last_name }}, {{ s.first_name }}
+                            </div>
+                            <div class="text-body-2 text-medium-emphasis">
+                                {{ s.student_number }}<span v-if="s.gender"> · {{ s.gender }}</span>
+                            </div>
+                        </div>
+                        <v-chip size="small" :color="s.user_id ? 'success' : undefined" variant="tonal">
+                            {{ s.user_id ? 'Login active' : 'No login' }}
+                        </v-chip>
+                    </div>
+
+                    <div class="mt-3">
+                        <v-select
+                            v-if="isAdmin"
+                            :model-value="s.section_id"
+                            :items="sections"
+                            item-title="section_name"
+                            item-value="id"
+                            label="Section"
+                            placeholder="Select section"
+                            density="compact"
+                            hide-details
+                            clearable
+                            @update:model-value="(v: number | null) => updateSection(s.id, v)"
+                        />
+                        <div v-else class="text-body-2">
+                            <span class="text-medium-emphasis">Section:</span> {{ s.section?.section_name ?? '—' }}
+                        </div>
+                    </div>
+                </v-card-text>
+                <v-card-actions v-if="isAdmin" class="px-4 pb-3 pt-0">
+                    <v-btn
+                        v-if="!s.user_id"
+                        size="small"
+                        variant="tonal"
+                        prepend-icon="mdi-key"
+                        @click="createLogin(s.id)"
+                    >
+                        Create login
+                    </v-btn>
+                    <v-spacer />
+                    <v-btn
+                        size="small"
+                        variant="text"
+                        color="error"
+                        prepend-icon="mdi-delete"
+                        @click="remove(s.id)"
+                    >
+                        Deactivate
+                    </v-btn>
+                </v-card-actions>
+            </v-card>
+        </div>
     </SchoolLayout>
 </template>
