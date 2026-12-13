@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { useDisplay } from 'vuetify';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { useRequiredFields } from '@/composables/useRequiredFields';
+
+const { mdAndUp } = useDisplay();
 
 type Schedule = {
     id: number; section: string; subject: string; teacher: string;
@@ -121,8 +124,8 @@ const remove = (id: number) => {
                     <v-col cols="12" md="3">
                         <v-text-field v-model="form.room" label="Room (optional)" />
                     </v-col>
-                    <v-col cols="12" md="2">
-                        <v-btn color="primary" :loading="form.processing" @click="add">Add</v-btn>
+                    <v-col cols="12" md="2" class="d-flex align-center">
+                        <v-btn color="primary" :block="!mdAndUp" :loading="form.processing" @click="add">Add</v-btn>
                     </v-col>
                 </v-row>
             </v-card-text>
@@ -130,7 +133,7 @@ const remove = (id: number) => {
 
         <v-alert v-if="deleteError" type="error" class="mb-4" :text="deleteError" />
 
-        <v-card>
+        <v-card v-if="mdAndUp">
             <v-table density="comfortable">
                 <thead>
                     <tr>
@@ -156,6 +159,28 @@ const remove = (id: number) => {
                 </tbody>
             </v-table>
         </v-card>
+
+        <div v-else class="d-flex flex-column ga-3">
+            <v-card v-for="s in schedules" :key="s.id" variant="elevated">
+                <v-card-text class="pb-2">
+                    <div class="text-subtitle-1 font-weight-medium">{{ s.subject }}</div>
+                    <div class="text-body-2 text-medium-emphasis">{{ s.section }} · {{ s.teacher }}</div>
+                    <div class="d-flex flex-wrap ga-2 mt-2">
+                        <v-chip size="small" variant="tonal">{{ s.day }}</v-chip>
+                        <v-chip size="small" variant="tonal">{{ s.start_time }} - {{ s.end_time }}</v-chip>
+                        <v-chip v-if="s.room" size="small" variant="tonal">Room {{ s.room }}</v-chip>
+                    </div>
+                </v-card-text>
+                <v-card-actions class="px-4 pb-3 pt-0">
+                    <v-spacer />
+                    <v-btn size="small" variant="text" prepend-icon="mdi-pencil" @click="edit(s)">Edit</v-btn>
+                    <v-btn v-if="isAdmin" size="small" variant="text" color="error" icon="mdi-delete" @click="remove(s.id)" />
+                </v-card-actions>
+            </v-card>
+            <v-card v-if="!schedules.length">
+                <v-card-text class="text-center text-medium-emphasis pa-6">No schedules yet.</v-card-text>
+            </v-card>
+        </div>
 
         <v-dialog v-model="dialog" max-width="480">
             <v-card title="Edit schedule">
