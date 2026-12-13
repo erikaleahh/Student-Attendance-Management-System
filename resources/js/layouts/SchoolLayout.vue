@@ -1,11 +1,26 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
+import { useDisplay } from 'vuetify';
+
+const { mdAndUp } = useDisplay();
+const drawer = ref(mdAndUp.value);
+
+watch(mdAndUp, (isDesktop) => {
+    drawer.value = isDesktop;
+});
 
 const page = usePage();
 const user = computed(() => (page.props as any).auth?.user);
 const role = computed(() => user.value?.role);
 const pendingRegistrations = computed(() => Number((page.props as any).pendingRegistrations ?? 0));
+
+const navigate = (href: string) => {
+    if (!mdAndUp.value) {
+        drawer.value = false;
+    }
+    router.visit(href);
+};
 
 const items = computed(() => {
     if (role.value === 'student') {
@@ -69,7 +84,23 @@ const copy = async () => {
 
 <template>
     <v-app>
-        <v-navigation-drawer permanent>
+        <v-app-bar v-if="!mdAndUp" density="comfortable" border="b" flat>
+            <v-app-bar-nav-icon @click="drawer = !drawer" />
+            <v-app-bar-title class="text-subtitle-1 font-weight-medium">Attendance System</v-app-bar-title>
+            <v-btn
+                v-if="role === 'admin' && pendingRegistrations > 0"
+                icon
+                variant="text"
+                title="Pending registrations"
+                @click="navigate('/school/users')"
+            >
+                <v-badge :content="pendingRegistrations" color="warning">
+                    <v-icon icon="mdi-account-clock" />
+                </v-badge>
+            </v-btn>
+        </v-app-bar>
+
+        <v-navigation-drawer v-model="drawer" :permanent="mdAndUp" :temporary="!mdAndUp" width="260">
             <v-list-item :title="user?.name" :subtitle="user?.role" class="py-4" />
             <v-divider />
             <v-list nav>
@@ -79,7 +110,7 @@ const copy = async () => {
                     :title="item.title"
                     :prepend-icon="item.icon"
                     :active="isActive(item.href)"
-                    @click="router.visit(item.href)"
+                    @click="navigate(item.href)"
                 >
                     <template v-if="item.href === '/school/users' && pendingRegistrations > 0" #append>
                         <v-badge :content="pendingRegistrations" color="warning" inline />
@@ -94,7 +125,7 @@ const copy = async () => {
         </v-navigation-drawer>
 
         <v-main>
-            <v-container fluid class="pa-6">
+            <v-container fluid class="pa-3 pa-md-6">
                 <slot />
             </v-container>
         </v-main>
