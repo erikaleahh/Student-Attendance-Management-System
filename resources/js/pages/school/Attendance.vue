@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
+import { useDisplay } from 'vuetify';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+
+const { mdAndUp } = useDisplay();
 
 type Row = { id: number; student_number: string; name: string; status: string | null };
 
@@ -141,12 +144,19 @@ const save = () => {
                     <v-btn size="small" variant="tonal" @click="markAll('Absent')">All absent</v-btn>
                     <v-btn size="small" variant="text" @click="clearAll">Clear all</v-btn>
 
-                    <v-chip :color="allMarked ? 'success' : 'warning'" size="small" class="ml-2">
+                    <v-chip :color="allMarked ? 'success' : 'warning'" size="small">
                         Marked {{ markedCount }} of {{ rows.length }}
                     </v-chip>
 
-                    <v-spacer />
-                    <v-btn color="primary" :loading="saving" :disabled="dateMismatch" @click="save">
+                    <v-spacer v-if="mdAndUp" />
+                    <v-btn
+                        color="primary"
+                        :block="!mdAndUp"
+                        :class="{ 'mt-2': !mdAndUp }"
+                        :loading="saving"
+                        :disabled="dateMismatch"
+                        @click="save"
+                    >
                         Save attendance
                     </v-btn>
                 </div>
@@ -165,7 +175,7 @@ const save = () => {
                 />
             </v-card-text>
 
-            <v-table density="comfortable">
+            <v-table v-if="mdAndUp" density="comfortable">
                 <thead>
                     <tr>
                         <th>Student no.</th>
@@ -204,6 +214,53 @@ const save = () => {
                     </tr>
                 </tbody>
             </v-table>
+
+            <div v-else class="pa-3 pt-0 d-flex flex-column ga-3">
+                <v-card
+                    v-for="r in rows"
+                    :key="r.id"
+                    variant="outlined"
+                    :color="triedSave && !r.status ? 'error' : undefined"
+                >
+                    <v-card-text class="pa-3">
+                        <div class="d-flex align-center justify-space-between ga-2 mb-3">
+                            <div class="min-w-0">
+                                <div class="text-subtitle-2 font-weight-medium text-truncate">{{ r.name }}</div>
+                                <div class="text-caption text-medium-emphasis">{{ r.student_number }}</div>
+                            </div>
+                            <v-chip v-if="!r.status" size="x-small" color="warning" variant="tonal">
+                                Not marked
+                            </v-chip>
+                            <v-icon v-else icon="mdi-check-circle" color="success" size="small" />
+                        </div>
+
+                        <v-row dense>
+                            <v-col v-for="s in statuses" :key="s" cols="6">
+                                <v-btn
+                                    block
+                                    size="small"
+                                    :variant="r.status === s ? 'flat' : 'outlined'"
+                                    :color="r.status === s ? statusColor[s] : undefined"
+                                    @click="r.status = s"
+                                >
+                                    {{ s }}
+                                </v-btn>
+                            </v-col>
+                        </v-row>
+                    </v-card-text>
+                </v-card>
+
+                <v-btn
+                    color="primary"
+                    block
+                    size="large"
+                    :loading="saving"
+                    :disabled="dateMismatch"
+                    @click="save"
+                >
+                    Save attendance
+                </v-btn>
+            </div>
         </v-card>
 
         <v-alert v-else-if="scheduleId" type="info" text="No students in this section." />
