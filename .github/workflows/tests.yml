@@ -48,8 +48,22 @@ jobs:
       - name: Create Testing Database
         run: mysql -h 127.0.0.1 -u root -e "CREATE DATABASE IF NOT EXISTS attendance_testing;"
 
-      - name: Setup Application
-        run: composer setup
+      - name: Setup Backend
+        working-directory: backend
+        run: |
+          composer install --no-interaction
+          cp -n .env.example .env || true
+          php artisan key:generate
+          php artisan migrate --force
 
-      - name: Run CI Checks
-        run: composer ci:check
+      - name: Backend Lint & Tests
+        working-directory: backend
+        run: |
+          composer lint:check
+          php artisan test
+
+      - name: Frontend Build & Typecheck
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build

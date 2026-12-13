@@ -1,0 +1,26 @@
+{
+    "name": "sams-frontend",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vue-tsc --noEmit && vite build",
+        "preview": "vite preview",
+        "types:check": "vue-tsc --noEmit"
+    },
+    "dependencies": {
+        "@lucide/vue": "^1.17.0",
+        "@mdi/font": "^7.4.47",
+        "vue": "^3.5.13",
+        "vue-router": "^4.5.0",
+        "vuetify": "^4.3.3"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.1.11",
+        "@vitejs/plugin-vue": "^5.2.3",
+        "tailwindcss": "^4.1.11",
+        "typescript": "^5.7.3",
+        "vite": "^6.2.0",
+        "vue-tsc": "^2.2.8"
+    }
+}
