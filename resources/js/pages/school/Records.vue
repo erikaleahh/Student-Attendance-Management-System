@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
+import { useDisplay } from 'vuetify';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
+
+const { mdAndUp } = useDisplay();
 
 defineProps<{
     records: {
@@ -17,7 +20,7 @@ const color = (status: string) =>
     <Head title="Records" />
     <SchoolLayout>
         <h1 class="text-h5 mb-4">Attendance Records (latest 200)</h1>
-        <v-card>
+        <v-card v-if="mdAndUp">
             <v-table density="comfortable">
                 <thead>
                     <tr>
@@ -51,5 +54,25 @@ const color = (status: string) =>
                 </tbody>
             </v-table>
         </v-card>
+
+        <div v-else class="d-flex flex-column ga-2">
+            <v-card v-for="r in records" :key="r.id" variant="elevated">
+                <v-card-text class="py-3">
+                    <div class="d-flex align-start justify-space-between ga-2">
+                        <div class="min-w-0">
+                            <div class="text-subtitle-2 font-weight-medium text-truncate">{{ r.student }}</div>
+                            <div class="text-body-2 text-medium-emphasis text-truncate">{{ r.subject }} · {{ r.date }}</div>
+                        </div>
+                        <v-chip :color="color(r.status)" size="small">{{ r.status }}</v-chip>
+                    </div>
+                    <div v-if="r.edited" class="text-caption text-warning mt-2">
+                        Edited by {{ r.edited_by }} on {{ r.edited_at }}
+                    </div>
+                </v-card-text>
+            </v-card>
+            <v-card v-if="!records.length">
+                <v-card-text class="text-center text-medium-emphasis pa-6">No attendance records yet.</v-card-text>
+            </v-card>
+        </div>
     </SchoolLayout>
 </template>
