@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AttendanceLog;
-use App\Models\AttendanceSession;
 use App\Models\ClassSchedule;
 use App\Models\Section;
 use App\Models\Subject;
@@ -11,7 +9,6 @@ use App\Models\Teacher;
 use App\Models\User;
 use App\Support\NumberGenerator;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
@@ -74,38 +71,38 @@ class ManageController extends Controller
     }
 
     public function storeTeacher(Request $request)
-{
-    $data = $request->validate([
-        'first_name' => 'required|string|max:100',
-        'last_name' => 'required|string|max:100',
-        'email' => 'required|email|max:150|unique:users,email',
-    ]);
+    {
+        $data = $request->validate([
+            'first_name' => 'required|string|max:100',
+            'last_name' => 'required|string|max:100',
+            'email' => 'required|email|max:150|unique:users,email',
+        ]);
 
-    $password = NumberGenerator::password();
+        $password = NumberGenerator::password();
 
-    DB::transaction(function () use ($data, $password) {
-        $user = User::create([
+        DB::transaction(function () use ($data, $password) {
+            $user = User::create([
+                'name' => "{$data['first_name']} {$data['last_name']}",
+                'email' => $data['email'],
+                'password' => $password,
+                'role' => 'teacher',
+                'must_change_password' => true,
+            ]);
+
+            Teacher::create([
+                'employee_number' => NumberGenerator::teacher(),
+                'first_name' => $data['first_name'],
+                'last_name' => $data['last_name'],
+                'user_id' => $user->id,
+            ]);
+        });
+
+        return back()->with('generated', [
             'name' => "{$data['first_name']} {$data['last_name']}",
             'email' => $data['email'],
             'password' => $password,
-            'role' => 'teacher',
-            'must_change_password' => true,
         ]);
-
-        Teacher::create([
-            'employee_number' => NumberGenerator::teacher(),
-            'first_name' => $data['first_name'],
-            'last_name' => $data['last_name'],
-            'user_id' => $user->id,
-        ]);
-    });
-
-    return back()->with('generated', [
-        'name' => "{$data['first_name']} {$data['last_name']}",
-        'email' => $data['email'],
-        'password' => $password,
-    ]);
-}
+    }
 
     public function destroyTeacher(Teacher $teacher)
     {

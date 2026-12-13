@@ -15,7 +15,9 @@ defineProps<{
 const page = usePage();
 const errors = computed(() => (page.props as any).errors ?? {});
 const alertError = computed(() => errors.value.delete || errors.value.login);
-const isAdmin = computed(() => (page.props as any).auth?.user?.role === 'admin');
+const isAdmin = computed(
+    () => (page.props as any).auth?.user?.role === 'admin',
+);
 
 const form = useForm({
     first_name: '',
@@ -50,11 +52,19 @@ const remove = (id: number) => {
 const createLogin = (id: number) => {
     const email = prompt('Student login email:');
     if (!email) return;
-    router.post(`/school/students/${id}/login`, { email }, { preserveScroll: true });
+    router.post(
+        `/school/students/${id}/login`,
+        { email },
+        { preserveScroll: true },
+    );
 };
 
 const updateSection = (id: number, section_id: number | null) => {
-    router.put(`/school/students/${id}/section`, { section_id }, { preserveScroll: true });
+    router.put(
+        `/school/students/${id}/section`,
+        { section_id },
+        { preserveScroll: true },
+    );
 };
 </script>
 
@@ -64,18 +74,35 @@ const updateSection = (id: number, section_id: number | null) => {
         <h1 class="text-h5 mb-4">Students</h1>
 
         <v-card v-if="isAdmin" class="mb-6">
-            <v-alert v-if="req.message.value" type="warning" class="mb-4" :text="req.message.value" />
+            <v-alert
+                v-if="req.message.value"
+                type="warning"
+                class="mb-4"
+                :text="req.message.value"
+            />
             <v-card-title>Add student</v-card-title>
             <v-card-text>
                 <v-row>
                     <v-col cols="12" md="3">
-                        <v-text-field v-model="form.first_name" label="First name" :error-messages="form.errors.first_name" />
+                        <v-text-field
+                            v-model="form.first_name"
+                            label="First name"
+                            :error-messages="form.errors.first_name"
+                        />
                     </v-col>
                     <v-col cols="12" md="3">
-                        <v-text-field v-model="form.last_name" label="Last name" :error-messages="form.errors.last_name" />
+                        <v-text-field
+                            v-model="form.last_name"
+                            label="Last name"
+                            :error-messages="form.errors.last_name"
+                        />
                     </v-col>
                     <v-col cols="12" md="3">
-                        <v-select v-model="form.gender" :items="['Male', 'Female', 'Other']" label="Gender" />
+                        <v-select
+                            v-model="form.gender"
+                            :items="['Male', 'Female', 'Other']"
+                            label="Gender"
+                        />
                     </v-col>
                     <v-col cols="12" md="4">
                         <v-select
@@ -95,13 +122,24 @@ const updateSection = (id: number, section_id: number | null) => {
                         />
                     </v-col>
                     <v-col cols="12" md="2" class="d-flex align-center">
-                        <v-btn color="primary" :block="!mdAndUp" :loading="form.processing" @click="add">Add</v-btn>
+                        <v-btn
+                            color="primary"
+                            :block="!mdAndUp"
+                            :loading="form.processing"
+                            @click="add"
+                            >Add</v-btn
+                        >
                     </v-col>
                 </v-row>
             </v-card-text>
         </v-card>
 
-        <v-alert v-if="alertError" type="error" class="mb-4" :text="alertError" />
+        <v-alert
+            v-if="alertError"
+            type="error"
+            class="mb-4"
+            :text="alertError"
+        />
 
         <v-card v-if="mdAndUp">
             <v-table density="comfortable">
@@ -131,18 +169,41 @@ const updateSection = (id: number, section_id: number | null) => {
                                 density="compact"
                                 hide-details
                                 clearable
-                                @update:model-value="(v: number | null) => updateSection(s.id, v)"
+                                @update:model-value="
+                                    (v: number | null) => updateSection(s.id, v)
+                                "
                             />
-                            <span v-else>{{ s.section?.section_name ?? '—' }}</span>
+                            <span v-else>{{
+                                s.section?.section_name ?? '—'
+                            }}</span>
                         </td>
                         <td>
-                            <v-icon v-if="s.user_id" color="success" icon="mdi-check-circle" />
-                            <span v-else class="text-medium-emphasis">none</span>
+                            <v-icon
+                                v-if="s.user_id"
+                                color="success"
+                                icon="mdi-check-circle"
+                            />
+                            <span v-else class="text-medium-emphasis"
+                                >none</span
+                            >
                         </td>
-                        <td class="text-right text-no-wrap">
+                        <td class="text-no-wrap text-right">
                             <template v-if="isAdmin">
-                                <v-btn v-if="!s.user_id" icon="mdi-key" size="small" variant="text" title="Create login" @click="createLogin(s.id)" />
-                                <v-btn icon="mdi-delete" size="small" variant="text" color="error" @click="remove(s.id)" />
+                                <v-btn
+                                    v-if="!s.user_id"
+                                    icon="mdi-key"
+                                    size="small"
+                                    variant="text"
+                                    title="Create login"
+                                    @click="createLogin(s.id)"
+                                />
+                                <v-btn
+                                    icon="mdi-delete"
+                                    size="small"
+                                    variant="text"
+                                    color="error"
+                                    @click="remove(s.id)"
+                                />
                             </template>
                         </td>
                     </tr>
@@ -155,14 +216,21 @@ const updateSection = (id: number, section_id: number | null) => {
                 <v-card-text class="pb-2">
                     <div class="d-flex align-start justify-space-between ga-2">
                         <div class="min-w-0">
-                            <div class="text-subtitle-1 font-weight-medium text-truncate">
+                            <div
+                                class="text-subtitle-1 font-weight-medium text-truncate"
+                            >
                                 {{ s.last_name }}, {{ s.first_name }}
                             </div>
                             <div class="text-body-2 text-medium-emphasis">
-                                {{ s.student_number }}<span v-if="s.gender"> · {{ s.gender }}</span>
+                                {{ s.student_number
+                                }}<span v-if="s.gender"> · {{ s.gender }}</span>
                             </div>
                         </div>
-                        <v-chip size="small" :color="s.user_id ? 'success' : undefined" variant="tonal">
+                        <v-chip
+                            size="small"
+                            :color="s.user_id ? 'success' : undefined"
+                            variant="tonal"
+                        >
                             {{ s.user_id ? 'Login active' : 'No login' }}
                         </v-chip>
                     </div>
@@ -179,14 +247,17 @@ const updateSection = (id: number, section_id: number | null) => {
                             density="compact"
                             hide-details
                             clearable
-                            @update:model-value="(v: number | null) => updateSection(s.id, v)"
+                            @update:model-value="
+                                (v: number | null) => updateSection(s.id, v)
+                            "
                         />
                         <div v-else class="text-body-2">
-                            <span class="text-medium-emphasis">Section:</span> {{ s.section?.section_name ?? '—' }}
+                            <span class="text-medium-emphasis">Section:</span>
+                            {{ s.section?.section_name ?? '—' }}
                         </div>
                     </div>
                 </v-card-text>
-                <v-card-actions v-if="isAdmin" class="px-4 pb-3 pt-0">
+                <v-card-actions v-if="isAdmin" class="px-4 pt-0 pb-3">
                     <v-btn
                         v-if="!s.user_id"
                         size="small"

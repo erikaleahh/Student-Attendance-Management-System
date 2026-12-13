@@ -10,16 +10,16 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::table('students', function (Blueprint $table) {
-        $table->string('phone', 30)->nullable()->after('gender');
-    });
-}
+    {
+        Schema::table('students', function (Blueprint $table) {
+            $table->string('phone', 30)->nullable()->after('gender');
+        });
+    }
 
-public function down(): void
-{
-    Schema::table('students', function (Blueprint $table) {
-        $table->dropColumn('phone');
-    });
-}
+    public function down(): void
+    {
+        Schema::table('students', function (Blueprint $table) {
+            $table->dropColumn('phone');
+        });
+    }
 };

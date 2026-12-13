@@ -139,18 +139,18 @@ class UserController extends Controller
     }
 
     public function resetPassword(Request $request, User $user)
-{
-    $password = NumberGenerator::password();
+    {
+        $password = NumberGenerator::password();
 
-    $user->update([
-        'password' => $password,
-        'must_change_password' => true,
-    ]);
+        $user->update([
+            'password' => $password,
+            'must_change_password' => true,
+        ]);
 
-    return back()->with('generated', [
-        'name' => $user->name,
-        'email' => $user->email,
-        'password' => $password,
-    ]);
-}
+        return back()->with('generated', [
+            'name' => $user->name,
+            'email' => $user->email,
+            'password' => $password,
+        ]);
+    }
 }

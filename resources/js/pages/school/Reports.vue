@@ -40,7 +40,11 @@ const params = () => {
     return p;
 };
 
-const apply = () => router.get('/school/reports', params(), { preserveState: true, preserveScroll: true });
+const apply = () =>
+    router.get('/school/reports', params(), {
+        preserveState: true,
+        preserveScroll: true,
+    });
 
 // Filters apply automatically whenever one changes
 watch(f, apply, { deep: true });
@@ -53,20 +57,22 @@ const reset = () => {
 };
 
 const exportCsv = () => {
-    window.location.href = '/school/reports/export?' + new URLSearchParams(params()).toString();
+    window.location.href =
+        '/school/reports/export?' + new URLSearchParams(params()).toString();
 };
 
 const print = () => window.print();
 
-const rateColor = (r: number) => (r >= 90 ? 'success' : r >= 75 ? 'warning' : 'error');
+const rateColor = (r: number) =>
+    r >= 90 ? 'success' : r >= 75 ? 'warning' : 'error';
 </script>
 
 <template>
     <Head title="Reports" />
     <SchoolLayout>
-        <h1 class="text-h5 mb-4 d-print-none">Attendance Report</h1>
+        <h1 class="text-h5 d-print-none mb-4">Attendance Report</h1>
 
-        <v-card class="mb-6 d-print-none">
+        <v-card class="d-print-none mb-6">
             <v-card-text>
                 <v-row>
                     <v-col cols="12" md="3">
@@ -90,7 +96,11 @@ const rateColor = (r: number) => (r >= 90 ? 'success' : r >= 75 ? 'warning' : 'e
                         />
                     </v-col>
                     <v-col cols="6" md="2">
-                        <v-text-field v-model="f.from" type="date" label="From" />
+                        <v-text-field
+                            v-model="f.from"
+                            type="date"
+                            label="From"
+                        />
                     </v-col>
                     <v-col cols="6" md="2">
                         <v-text-field v-model="f.to" type="date" label="To" />
@@ -100,11 +110,19 @@ const rateColor = (r: number) => (r >= 90 ? 'success' : r >= 75 ? 'warning' : 'e
                         <v-btn variant="tonal" @click="reset">Reset</v-btn>
                     </v-col>
                 </v-row>
-                <div class="d-flex flex-wrap ga-2">
-                    <v-btn prepend-icon="mdi-file-delimited" variant="tonal" @click="exportCsv">
+                <div class="d-flex ga-2 flex-wrap">
+                    <v-btn
+                        prepend-icon="mdi-file-delimited"
+                        variant="tonal"
+                        @click="exportCsv"
+                    >
                         Export CSV
                     </v-btn>
-                    <v-btn prepend-icon="mdi-printer" variant="tonal" @click="print">
+                    <v-btn
+                        prepend-icon="mdi-printer"
+                        variant="tonal"
+                        @click="print"
+                    >
                         Print
                     </v-btn>
                 </div>
@@ -135,11 +153,16 @@ const rateColor = (r: number) => (r >= 90 ? 'success' : r >= 75 ? 'warning' : 'e
                         <td>{{ r.excused }}</td>
                         <td>{{ r.total }}</td>
                         <td>
-                            <v-chip :color="rateColor(r.rate)" size="small">{{ r.rate }}%</v-chip>
+                            <v-chip :color="rateColor(r.rate)" size="small"
+                                >{{ r.rate }}%</v-chip
+                            >
                         </td>
                     </tr>
                     <tr v-if="!rows.length">
-                        <td colspan="8" class="text-center text-medium-emphasis pa-6">
+                        <td
+                            colspan="8"
+                            class="text-medium-emphasis pa-6 text-center"
+                        >
                             No attendance records match these filters.
                         </td>
                     </tr>
@@ -150,24 +173,44 @@ const rateColor = (r: number) => (r >= 90 ? 'success' : r >= 75 ? 'warning' : 'e
         <div v-else class="d-flex flex-column ga-2">
             <v-card v-for="r in rows" :key="r.id" variant="elevated">
                 <v-card-text class="py-3">
-                    <div class="d-flex align-start justify-space-between ga-2 mb-2">
+                    <div
+                        class="d-flex align-start justify-space-between ga-2 mb-2"
+                    >
                         <div class="min-w-0">
-                            <div class="text-subtitle-2 font-weight-medium text-truncate">{{ r.name }}</div>
-                            <div class="text-caption text-medium-emphasis">{{ r.student_number }}</div>
+                            <div
+                                class="text-subtitle-2 font-weight-medium text-truncate"
+                            >
+                                {{ r.name }}
+                            </div>
+                            <div class="text-caption text-medium-emphasis">
+                                {{ r.student_number }}
+                            </div>
                         </div>
-                        <v-chip :color="rateColor(r.rate)" size="small">{{ r.rate }}%</v-chip>
+                        <v-chip :color="rateColor(r.rate)" size="small"
+                            >{{ r.rate }}%</v-chip
+                        >
                     </div>
-                    <div class="d-flex flex-wrap ga-2 text-caption">
-                        <v-chip size="x-small" color="success" variant="tonal">Present: {{ r.present }}</v-chip>
-                        <v-chip size="x-small" color="error" variant="tonal">Absent: {{ r.absent }}</v-chip>
-                        <v-chip size="x-small" color="warning" variant="tonal">Late: {{ r.late }}</v-chip>
-                        <v-chip size="x-small" color="info" variant="tonal">Excused: {{ r.excused }}</v-chip>
-                        <v-chip size="x-small" variant="tonal">Total: {{ r.total }}</v-chip>
+                    <div class="d-flex ga-2 text-caption flex-wrap">
+                        <v-chip size="x-small" color="success" variant="tonal"
+                            >Present: {{ r.present }}</v-chip
+                        >
+                        <v-chip size="x-small" color="error" variant="tonal"
+                            >Absent: {{ r.absent }}</v-chip
+                        >
+                        <v-chip size="x-small" color="warning" variant="tonal"
+                            >Late: {{ r.late }}</v-chip
+                        >
+                        <v-chip size="x-small" color="info" variant="tonal"
+                            >Excused: {{ r.excused }}</v-chip
+                        >
+                        <v-chip size="x-small" variant="tonal"
+                            >Total: {{ r.total }}</v-chip
+                        >
                     </div>
                 </v-card-text>
             </v-card>
             <v-card v-if="!rows.length">
-                <v-card-text class="text-center text-medium-emphasis pa-6">
+                <v-card-text class="text-medium-emphasis pa-6 text-center">
                     No attendance records match these filters.
                 </v-card-text>
             </v-card>

@@ -15,7 +15,9 @@ export function useRequiredFields(form: any, labels: Record<string, string>) {
 
     // Use as :error-messages="req.err('field')"
     const err = (key: string) =>
-        submitted.value && missing.value.includes(key) ? 'Required' : form.errors[key];
+        submitted.value && missing.value.includes(key)
+            ? 'Required'
+            : form.errors[key];
 
     const message = computed(() =>
         missing.value.length

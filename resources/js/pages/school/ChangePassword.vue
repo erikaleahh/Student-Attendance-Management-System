@@ -81,7 +81,13 @@ const save = () => {
                     :error-messages="req.err('password_confirmation')"
                     @click:append-inner="showConfirm = !showConfirm"
                 />
-                <v-btn color="primary" :block="!mdAndUp" :loading="form.processing" @click="save">Save password</v-btn>
+                <v-btn
+                    color="primary"
+                    :block="!mdAndUp"
+                    :loading="form.processing"
+                    @click="save"
+                    >Save password</v-btn
+                >
             </v-card-text>
         </v-card>
     </SchoolLayout>

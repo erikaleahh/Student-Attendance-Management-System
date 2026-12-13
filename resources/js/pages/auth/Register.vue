@@ -149,7 +149,9 @@ const submit = () => {
                             :key="section.id"
                             :value="section.id"
                         >
-                            {{ section.section_name }} ({{ section.year_level }}
+                            {{ section.section_name }} ({{
+                                section.year_level
+                            }}
                             - {{ section.school_year }})
                         </option>
                     </select>

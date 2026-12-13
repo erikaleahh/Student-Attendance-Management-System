@@ -7,13 +7,21 @@ const { mdAndUp } = useDisplay();
 
 defineProps<{
     records: {
-        id: number; date: string; student: string; subject: string; status: string;
-        edited: boolean; edited_by: string | null; edited_at: string | null;
+        id: number;
+        date: string;
+        student: string;
+        subject: string;
+        status: string;
+        edited: boolean;
+        edited_by: string | null;
+        edited_at: string | null;
     }[];
 }>();
 
 const color = (status: string) =>
-    ({ Present: 'success', Absent: 'error', Late: 'warning', Excused: 'info' })[status] ?? 'default';
+    ({ Present: 'success', Absent: 'error', Late: 'warning', Excused: 'info' })[
+        status
+    ] ?? 'default';
 </script>
 
 <template>
@@ -36,11 +44,21 @@ const color = (status: string) =>
                         <td>{{ r.date }}</td>
                         <td>{{ r.student }}</td>
                         <td>{{ r.subject }}</td>
-                        <td><v-chip :color="color(r.status)" size="small">{{ r.status }}</v-chip></td>
+                        <td>
+                            <v-chip :color="color(r.status)" size="small">{{
+                                r.status
+                            }}</v-chip>
+                        </td>
                         <td>
                             <v-tooltip v-if="r.edited" location="top">
                                 <template #activator="{ props }">
-                                    <v-chip v-bind="props" size="x-small" color="warning" variant="tonal" prepend-icon="mdi-pencil">
+                                    <v-chip
+                                        v-bind="props"
+                                        size="x-small"
+                                        color="warning"
+                                        variant="tonal"
+                                        prepend-icon="mdi-pencil"
+                                    >
                                         Edited
                                     </v-chip>
                                 </template>
@@ -49,7 +67,12 @@ const color = (status: string) =>
                         </td>
                     </tr>
                     <tr v-if="!records.length">
-                        <td colspan="5" class="text-center text-medium-emphasis pa-6">No attendance records yet.</td>
+                        <td
+                            colspan="5"
+                            class="text-medium-emphasis pa-6 text-center"
+                        >
+                            No attendance records yet.
+                        </td>
                     </tr>
                 </tbody>
             </v-table>
@@ -60,10 +83,20 @@ const color = (status: string) =>
                 <v-card-text class="py-3">
                     <div class="d-flex align-start justify-space-between ga-2">
                         <div class="min-w-0">
-                            <div class="text-subtitle-2 font-weight-medium text-truncate">{{ r.student }}</div>
-                            <div class="text-body-2 text-medium-emphasis text-truncate">{{ r.subject }} · {{ r.date }}</div>
+                            <div
+                                class="text-subtitle-2 font-weight-medium text-truncate"
+                            >
+                                {{ r.student }}
+                            </div>
+                            <div
+                                class="text-body-2 text-medium-emphasis text-truncate"
+                            >
+                                {{ r.subject }} · {{ r.date }}
+                            </div>
                         </div>
-                        <v-chip :color="color(r.status)" size="small">{{ r.status }}</v-chip>
+                        <v-chip :color="color(r.status)" size="small">{{
+                            r.status
+                        }}</v-chip>
                     </div>
                     <div v-if="r.edited" class="text-caption text-warning mt-2">
                         Edited by {{ r.edited_by }} on {{ r.edited_at }}
@@ -71,7 +104,9 @@ const color = (status: string) =>
                 </v-card-text>
             </v-card>
             <v-card v-if="!records.length">
-                <v-card-text class="text-center text-medium-emphasis pa-6">No attendance records yet.</v-card-text>
+                <v-card-text class="text-medium-emphasis pa-6 text-center"
+                    >No attendance records yet.</v-card-text
+                >
             </v-card>
         </div>
     </SchoolLayout>

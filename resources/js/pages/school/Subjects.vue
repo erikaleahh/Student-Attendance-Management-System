@@ -8,7 +8,13 @@ import { useRequiredFields } from '@/composables/useRequiredFields';
 const { mdAndUp } = useDisplay();
 
 defineProps<{
-    subjects: { id: number; subject_code: string; subject_name: string; units: string; schedules_count: number }[];
+    subjects: {
+        id: number;
+        subject_code: string;
+        subject_name: string;
+        units: string;
+        schedules_count: number;
+    }[];
 }>();
 
 const page = usePage();
@@ -47,30 +53,66 @@ const remove = (id: number) => {
         <v-card class="mb-6">
             <v-card-title>Add subject</v-card-title>
             <v-card-text>
-                <v-alert v-if="req.message.value" type="warning" density="compact" class="mb-3" :text="req.message.value" />
+                <v-alert
+                    v-if="req.message.value"
+                    type="warning"
+                    density="compact"
+                    class="mb-3"
+                    :text="req.message.value"
+                />
                 <v-row>
                     <v-col cols="12" md="3">
-                        <v-text-field v-model="form.subject_code" label="Code" :error-messages="req.err('subject_code')" />
+                        <v-text-field
+                            v-model="form.subject_code"
+                            label="Code"
+                            :error-messages="req.err('subject_code')"
+                        />
                     </v-col>
                     <v-col cols="12" md="5">
-                        <v-text-field v-model="form.subject_name" label="Subject name" :error-messages="req.err('subject_name')" />
+                        <v-text-field
+                            v-model="form.subject_name"
+                            label="Subject name"
+                            :error-messages="req.err('subject_name')"
+                        />
                     </v-col>
                     <v-col cols="12" md="2">
-                        <v-text-field v-model="form.units" type="number" label="Units" :error-messages="req.err('units')" />
+                        <v-text-field
+                            v-model="form.units"
+                            type="number"
+                            label="Units"
+                            :error-messages="req.err('units')"
+                        />
                     </v-col>
                     <v-col cols="12" md="2" class="d-flex align-center">
-                        <v-btn color="primary" :block="!mdAndUp" :loading="form.processing" @click="add">Add</v-btn>
+                        <v-btn
+                            color="primary"
+                            :block="!mdAndUp"
+                            :loading="form.processing"
+                            @click="add"
+                            >Add</v-btn
+                        >
                     </v-col>
                 </v-row>
             </v-card-text>
         </v-card>
 
-        <v-alert v-if="deleteError" type="error" class="mb-4" :text="deleteError" />
+        <v-alert
+            v-if="deleteError"
+            type="error"
+            class="mb-4"
+            :text="deleteError"
+        />
 
         <v-card v-if="mdAndUp">
             <v-table density="comfortable">
                 <thead>
-                    <tr><th>Code</th><th>Name</th><th>Units</th><th>Schedules</th><th></th></tr>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Units</th>
+                        <th>Schedules</th>
+                        <th></th>
+                    </tr>
                 </thead>
                 <tbody>
                     <tr v-for="s in subjects" :key="s.id">
@@ -79,7 +121,13 @@ const remove = (id: number) => {
                         <td>{{ s.units }}</td>
                         <td>{{ s.schedules_count }}</td>
                         <td class="text-right">
-                            <v-btn icon="mdi-delete" size="small" variant="text" color="error" @click="remove(s.id)" />
+                            <v-btn
+                                icon="mdi-delete"
+                                size="small"
+                                variant="text"
+                                color="error"
+                                @click="remove(s.id)"
+                            />
                         </td>
                     </tr>
                 </tbody>
@@ -91,12 +139,23 @@ const remove = (id: number) => {
                 <v-card-text class="py-3">
                     <div class="d-flex align-start justify-space-between ga-2">
                         <div class="min-w-0">
-                            <div class="text-subtitle-1 font-weight-medium text-truncate">{{ s.subject_name }}</div>
+                            <div
+                                class="text-subtitle-1 font-weight-medium text-truncate"
+                            >
+                                {{ s.subject_name }}
+                            </div>
                             <div class="text-body-2 text-medium-emphasis">
-                                {{ s.subject_code }} · {{ s.units }} units · {{ s.schedules_count }} schedule(s)
+                                {{ s.subject_code }} · {{ s.units }} units ·
+                                {{ s.schedules_count }} schedule(s)
                             </div>
                         </div>
-                        <v-btn icon="mdi-delete" size="small" variant="text" color="error" @click="remove(s.id)" />
+                        <v-btn
+                            icon="mdi-delete"
+                            size="small"
+                            variant="text"
+                            color="error"
+                            @click="remove(s.id)"
+                        />
                     </div>
                 </v-card-text>
             </v-card>

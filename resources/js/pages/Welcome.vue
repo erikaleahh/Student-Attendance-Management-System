@@ -40,7 +40,9 @@ import { request } from '@/routes/password';
                         <GraduationCap class="h-6 w-6" />
                     </div>
                     <div>
-                        <div class="text-xl font-bold tracking-tight text-[#0f2544]">
+                        <div
+                            class="text-xl font-bold tracking-tight text-[#0f2544]"
+                        >
                             SAMS
                         </div>
                         <div class="text-xs leading-tight text-slate-500">
@@ -58,10 +60,14 @@ import { request } from '@/routes/password';
                             Welcome back, {{ $page.props.auth.user.name }}
                         </h1>
                         <p class="mt-1 text-sm text-slate-500">
-                            You are already signed in. Continue to your dashboard to manage or view attendance.
+                            You are already signed in. Continue to your
+                            dashboard to manage or view attendance.
                         </p>
                     </div>
-                    <Button as-child class="w-full bg-[#1d63dc] text-white hover:bg-[#1552bd]">
+                    <Button
+                        as-child
+                        class="w-full bg-[#1d63dc] text-white hover:bg-[#1552bd]"
+                    >
                         <Link :href="dashboard()">Go to Dashboard</Link>
                     </Button>
                 </div>
@@ -84,7 +90,9 @@ import { request } from '@/routes/password';
                         class="flex flex-col gap-4"
                     >
                         <div class="grid gap-1.5">
-                            <Label for="email" class="sr-only">Email address</Label>
+                            <Label for="email" class="sr-only"
+                                >Email address</Label
+                            >
                             <div class="relative">
                                 <Mail
                                     class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -103,7 +111,9 @@ import { request } from '@/routes/password';
                         </div>
 
                         <div class="grid gap-1.5">
-                            <Label for="password" class="sr-only">Password</Label>
+                            <Label for="password" class="sr-only"
+                                >Password</Label
+                            >
                             <div class="relative">
                                 <Lock
                                     class="pointer-events-none absolute top-1/2 left-3 z-10 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -148,9 +158,13 @@ import { request } from '@/routes/password';
                             Log in
                         </Button>
 
-                        <div class="relative my-1 flex items-center justify-center">
+                        <div
+                            class="relative my-1 flex items-center justify-center"
+                        >
                             <div class="h-px w-full bg-slate-200" />
-                            <span class="bg-white px-3 text-xs text-slate-400">or</span>
+                            <span class="bg-white px-3 text-xs text-slate-400"
+                                >or</span
+                            >
                             <div class="h-px w-full bg-slate-200" />
                         </div>
 
@@ -170,7 +184,14 @@ import { request } from '@/routes/password';
             <!-- Right column: SAMS brand panel -->
             <div
                 class="relative hidden flex-col items-center justify-center overflow-hidden p-10 text-center text-white md:flex"
-                style="background: linear-gradient(155deg, #0b1c38 0%, #0f2851 55%, #123b82 100%)"
+                style="
+                    background: linear-gradient(
+                        155deg,
+                        #0b1c38 0%,
+                        #0f2851 55%,
+                        #123b82 100%
+                    );
+                "
             >
                 <!-- Decorative bottom waves -->
                 <svg
@@ -191,8 +212,13 @@ import { request } from '@/routes/password';
                 </svg>
 
                 <div class="relative z-10 flex flex-col items-center">
-                    <GraduationCap class="mb-3 h-24 w-24 text-white" stroke-width="1.75" />
-                    <div class="text-5xl font-extrabold tracking-tight text-white">
+                    <GraduationCap
+                        class="mb-3 h-24 w-24 text-white"
+                        stroke-width="1.75"
+                    />
+                    <div
+                        class="text-5xl font-extrabold tracking-tight text-white"
+                    >
                         SAMS
                     </div>
                     <div class="my-4 h-0.5 w-28 bg-blue-400/50" />
