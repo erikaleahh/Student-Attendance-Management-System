@@ -1,0 +1,85 @@
+name: verify-live
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-live:
+    runs-on: ubuntu-latest
+    env:
+      FRONTEND_URL: https://tendancestudentsystem.vercel.app
+      BACKEND_URL: https://student-attendance-management-system-production-cd86c1b8.up.railway.app
+
+    steps:
+      - name: Verify Vercel Frontend Headers & Bundle
+        run: |
+          node -e '
+            const fs = require("fs");
+            (async () => {
+              const fe = await fetch(process.env.FRONTEND_URL);
+              if (fe.status !== 200) throw new Error("Frontend status " + fe.status);
+              for (const [k, v] of [["x-content-type-options", "nosniff"], ["x-frame-options", "DENY"]]) {
+                if ((fe.headers.get(k) || "").toLowerCase() !== v.toLowerCase()) {
+                  throw new Error(`Missing/wrong header ${k}: ${fe.headers.get(k)}`);
+                }
+              }
+              if (!fe.headers.get("content-security-policy")) {
+                throw new Error("Missing Content-Security-Policy header on frontend");
+              }
+              const html = await fe.text();
+              const m = html.match(/src="(\/assets\/index-[^"]+\.js)"/);
+              if (!m) throw new Error("Could not find Vite bundle in HTML");
+              const js = await (await fetch(process.env.FRONTEND_URL + m[1])).text();
+              const host = new URL(process.env.BACKEND_URL).host;
+              if (!js.includes(host)) throw new Error("Frontend bundle missing backend host " + host);
+              console.log("Frontend checks passed");
+            })().catch((e) => { console.error(e); process.exit(1); });
+          '
+
+      - name: Verify Railway Backend API, CORS, Headers & Rate Limiting
+        run: |
+          node -e '
+            (async () => {
+              const origin = process.env.FRONTEND_URL;
+              const base = process.env.BACKEND_URL;
+
+              const regOpts = await fetch(base + "/api/register-options", {
+                headers: { Origin: origin, Accept: "application/json" }
+              });
+              if (regOpts.status !== 200) throw new Error("/api/register-options status " + regOpts.status);
+              if (regOpts.headers.get("access-control-allow-origin") !== origin) {
+                throw new Error("CORS mismatch: " + regOpts.headers.get("access-control-allow-origin"));
+              }
+              if (regOpts.headers.get("x-content-type-options") !== "nosniff") {
+                throw new Error("Missing nosniff on backend");
+              }
+              if (regOpts.headers.get("x-frame-options") !== "DENY") {
+                throw new Error("Missing X-Frame-Options on backend");
+              }
+
+              const me = await fetch(base + "/api/me", { headers: { Accept: "application/json" } });
+              if (me.status !== 401) throw new Error("Expected 401 on /api/me, got " + me.status);
+
+              const email = `verify-${Date.now()}@example.com`;
+              for (let i = 1; i <= 5; i++) {
+                const r = await fetch(base + "/api/login", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json", Accept: "application/json", Origin: origin },
+                  body: JSON.stringify({ email, password: "wrong" })
+                });
+                if (r.status !== 422) throw new Error(`Attempt ${i} expected 422, got ${r.status}`);
+              }
+              const r6 = await fetch(base + "/api/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json", Origin: origin },
+                body: JSON.stringify({ email, password: "wrong" })
+              });
+              if (r6.status !== 429) throw new Error("Expected 429 on 6th attempt, got " + r6.status);
+              console.log("Backend live checks passed");
+            })().catch((e) => { console.error(e); process.exit(1); });
+          '
