@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { registerApiAuthHandlers } from '@/lib/api';
 import { authState, fetchMe } from '@/stores/auth';
 
 const router = createRouter({
@@ -102,6 +103,24 @@ router.beforeEach(async (to) => {
     if (roles && user && !roles.includes(user.role)) {
         return user.role === 'student' ? '/my-attendance' : '/school';
     }
+});
+
+registerApiAuthHandlers({
+    onUnauthorized: () => {
+        authState.user = null;
+        authState.pendingRegistrations = 0;
+        if (router.currentRoute.value.name !== 'home') {
+            router.push('/');
+        }
+    },
+    onMustChangePassword: () => {
+        if (authState.user) {
+            authState.user.must_change_password = true;
+        }
+        if (router.currentRoute.value.name !== 'change-password') {
+            router.push('/change-password');
+        }
+    },
 });
 
 export default router;

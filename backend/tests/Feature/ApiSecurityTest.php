@@ -98,6 +98,9 @@ test('must_change_password users cannot access protected api endpoints until pas
         ->getJson('/api/me')
         ->assertOk();
 
+    // Another device's token vs current device's token on password change
+    $otherToken = $studentUser->createToken('other-device')->plainTextToken;
+
     $this->withToken($token)
         ->putJson('/api/change-password', [
             'current_password' => 'password',
@@ -105,9 +108,53 @@ test('must_change_password users cannot access protected api endpoints until pas
             'password_confirmation' => 'NewPassword123',
         ])->assertOk();
 
+    app('auth')->forgetGuards();
+
+    // Current device's token survives
     $this->withToken($token)
         ->getJson('/api/my-attendance')
         ->assertOk();
+
+    // Other device's token was revoked
+    app('auth')->forgetGuards();
+    $this->withToken($otherToken)
+        ->getJson('/api/me')
+        ->assertUnauthorized();
+
+    // Logout is exempt even when must_change_password is true
+    $lockedUser = User::factory()->create([
+        'role' => 'student',
+        'is_active' => true,
+        'must_change_password' => true,
+    ]);
+    $lockedToken = $lockedUser->createToken('spa')->plainTextToken;
+
+    $this->withToken($lockedToken)
+        ->postJson('/api/logout')
+        ->assertOk();
+});
+
+test('proxy X-Forwarded-For client IPs are rate-limited independently', function () {
+    for ($i = 0; $i < 5; $i++) {
+        $this->withHeaders(['X-Forwarded-For' => '203.0.113.10'])
+            ->postJson('/api/login', [
+                'email' => 'proxy-test@example.com',
+                'password' => 'wrong',
+            ])->assertUnprocessable();
+    }
+
+    $this->withHeaders(['X-Forwarded-For' => '203.0.113.10'])
+        ->postJson('/api/login', [
+            'email' => 'proxy-test@example.com',
+            'password' => 'wrong',
+        ])->assertTooManyRequests();
+
+    // Different client IP behind the same proxy is not locked out
+    $this->withHeaders(['X-Forwarded-For' => '203.0.113.11'])
+        ->postJson('/api/login', [
+            'email' => 'proxy-test@example.com',
+            'password' => 'wrong',
+        ])->assertUnprocessable();
 });
 
 test('api enforces role isolation and sanitizes csv formula injection', function () {

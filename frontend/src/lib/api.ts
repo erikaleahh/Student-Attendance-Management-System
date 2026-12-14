@@ -5,6 +5,18 @@ export interface ApiError extends Error {
     errors: Record<string, string[]>;
 }
 
+type AuthEventHandlers = {
+    onUnauthorized?: () => void;
+    onMustChangePassword?: () => void;
+};
+
+const handlers: AuthEventHandlers = {};
+
+export function registerApiAuthHandlers(next: AuthEventHandlers): void {
+    handlers.onUnauthorized = next.onUnauthorized;
+    handlers.onMustChangePassword = next.onMustChangePassword;
+}
+
 export function getToken(): string | null {
     return localStorage.getItem('sams_token');
 }
@@ -46,7 +58,19 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     const data = text ? JSON.parse(text) : {};
 
     if (!res.ok) {
-        const err = new Error(data.message ?? 'Request failed') as ApiError;
+        if (res.status === 401 && path !== '/login') {
+            setToken(null);
+            handlers.onUnauthorized?.();
+        } else if (res.status === 403 && data.must_change_password) {
+            handlers.onMustChangePassword?.();
+        }
+
+        const message =
+            res.status === 429
+                ? 'Too many requests. Please wait a minute and try again.'
+                : (data.message ?? 'Request failed');
+
+        const err = new Error(message) as ApiError;
         err.status = res.status;
         err.errors = data.errors ?? {};
         throw err;
