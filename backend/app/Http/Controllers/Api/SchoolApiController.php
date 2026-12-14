@@ -300,6 +300,7 @@ class SchoolApiController extends Controller
         DB::transaction(function () use ($student): void {
             $student->update(['is_active' => false]);
             $student->user?->update(['is_active' => false]);
+            $student->user?->tokens()->delete();
         });
 
         return response()->json(['ok' => true]);
@@ -334,6 +335,7 @@ class SchoolApiController extends Controller
                 : collect();
 
             $students = Student::where('section_id', $schedule->section_id)
+                ->where('is_active', true)
                 ->orderBy('last_name')->orderBy('first_name')->get()
                 ->map(fn ($st) => [
                     'id' => $st->id,
@@ -569,8 +571,14 @@ class SchoolApiController extends Controller
             fputcsv($out, ['Student no.', 'Name', 'Present', 'Absent', 'Late', 'Excused', 'Total', 'Rate %']);
             foreach ($rows as $r) {
                 fputcsv($out, [
-                    $r['student_number'], $r['name'], $r['present'], $r['absent'],
-                    $r['late'], $r['excused'], $r['total'], $r['rate'],
+                    $this->safeCsvCell($r['student_number']),
+                    $this->safeCsvCell($r['name']),
+                    $r['present'],
+                    $r['absent'],
+                    $r['late'],
+                    $r['excused'],
+                    $r['total'],
+                    $r['rate'],
                 ]);
             }
             fclose($out);
@@ -644,6 +652,7 @@ class SchoolApiController extends Controller
         DB::transaction(function () use ($teacher): void {
             $teacher->update(['is_active' => false]);
             $teacher->user?->update(['is_active' => false]);
+            $teacher->user?->tokens()->delete();
         });
 
         return response()->json(['ok' => true]);
@@ -862,6 +871,7 @@ class SchoolApiController extends Controller
 
         $data = $request->validate(['role' => 'required|in:admin,teacher,student']);
         $user->update($data);
+        $user->tokens()->delete();
 
         return response()->json(['ok' => true]);
     }
@@ -878,6 +888,9 @@ class SchoolApiController extends Controller
             $user->update(['is_active' => $active]);
             $user->student?->update(['is_active' => $active]);
             $user->teacher?->update(['is_active' => $active]);
+            if (! $active) {
+                $user->tokens()->delete();
+            }
         });
 
         return response()->json(['ok' => true]);
@@ -891,6 +904,7 @@ class SchoolApiController extends Controller
             'password' => $password,
             'must_change_password' => true,
         ]);
+        $user->tokens()->delete();
 
         $emailSent = $this->sendCredentials(
             $user,
@@ -954,5 +968,12 @@ class SchoolApiController extends Controller
         });
 
         return response()->json(['ok' => true]);
+    }
+
+    private function safeCsvCell(mixed $value): string
+    {
+        $str = (string) $value;
+
+        return preg_match('/^[=+\-@\t\r]/', $str) ? "'".$str : $str;
     }
 }

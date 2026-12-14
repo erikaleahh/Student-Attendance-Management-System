@@ -94,6 +94,11 @@ class AuthController extends Controller
             'must_change_password' => false,
         ]);
 
+        $currentTokenId = $request->user()->currentAccessToken()?->id;
+        if ($currentTokenId) {
+            $user->tokens()->where('id', '!=', $currentTokenId)->delete();
+        }
+
         return response()->json([
             'user' => $this->serializeUser($user->fresh()),
         ]);

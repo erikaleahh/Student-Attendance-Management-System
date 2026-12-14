@@ -7,12 +7,12 @@ use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 
 // Public auth routes
-Route::post('/login', [AuthController::class, 'login']);
-Route::get('/register-options', [AuthController::class, 'registerOptions']);
-Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:api-login');
+Route::get('/register-options', [AuthController::class, 'registerOptions'])->middleware('throttle:api');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:api-register');
 
 // Authenticated routes
-Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:api', EnsureUserIsActive::class])->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::put('/change-password', [AuthController::class, 'changePassword']);

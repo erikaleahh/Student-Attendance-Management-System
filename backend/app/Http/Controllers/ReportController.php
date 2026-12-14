@@ -210,8 +210,9 @@ class ReportController extends Controller
             $out = fopen('php://output', 'w');
             fputcsv($out, ['Student no.', 'Name', 'Present', 'Absent', 'Late', 'Excused', 'Total', 'Rate %']);
             foreach ($rows as $r) {
+                $safe = fn (mixed $v): string => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'".$v : (string) $v;
                 fputcsv($out, [
-                    $r['student_number'], $r['name'], $r['present'], $r['absent'],
+                    $safe($r['student_number']), $safe($r['name']), $r['present'], $r['absent'],
                     $r['late'], $r['excused'], $r['total'], $r['rate'],
                 ]);
             }
