@@ -39,10 +39,13 @@ class AppServiceProvider extends ServiceProvider
 
     protected function configureRateLimiters(): void
     {
-        RateLimiter::for('api-login', function (Request $request): Limit {
-            $key = Str::lower((string) $request->input('email')).'|'.$request->ip();
+        RateLimiter::for('api-login', function (Request $request): array {
+            $email = Str::lower((string) $request->input('email'));
 
-            return Limit::perMinute(5)->by($key);
+            return [
+                Limit::perMinute(5)->by($email.'|'.$request->ip()),
+                Limit::perMinute(10)->by('email|'.$email),
+            ];
         });
 
         RateLimiter::for('api-register', function (Request $request): Limit {

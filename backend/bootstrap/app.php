@@ -17,7 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        // Railway Hikari routes requests across multiple edge hops (e.g. sin1 -> hnd1)
+        // and overwrites X-Forwarded-For at the edge; Laravel's `at: '*'` only trusts
+        // REMOTE_ADDR (1 hop), which leaks rotating intermediate edge IPs to rate limiters.
+        $middleware->trustProxies(at: ['0.0.0.0/0', '::/0']);
         $middleware->append(SecurityHeaders::class);
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 

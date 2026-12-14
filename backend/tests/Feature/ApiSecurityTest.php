@@ -155,6 +155,21 @@ test('proxy X-Forwarded-For client IPs are rate-limited independently', function
             'email' => 'proxy-test@example.com',
             'password' => 'wrong',
         ])->assertUnprocessable();
+
+    // Multi-hop proxy chains (e.g. Railway edge hops rotating on the right) still group by client IP
+    for ($i = 0; $i < 5; $i++) {
+        $this->withHeaders(['X-Forwarded-For' => "203.0.113.20, 198.51.100.{$i}, 100.64.0.{$i}"])
+            ->postJson('/api/login', [
+                'email' => 'multihop-test@example.com',
+                'password' => 'wrong',
+            ])->assertUnprocessable();
+    }
+
+    $this->withHeaders(['X-Forwarded-For' => '203.0.113.20, 198.51.100.99, 100.64.0.99'])
+        ->postJson('/api/login', [
+            'email' => 'multihop-test@example.com',
+            'password' => 'wrong',
+        ])->assertTooManyRequests();
 });
 
 test('api enforces role isolation and sanitizes csv formula injection', function () {
