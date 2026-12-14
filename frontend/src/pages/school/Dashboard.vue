@@ -115,7 +115,7 @@ const chipColors = ['primary', 'success', 'purple', 'warning', 'info'];
 
         <v-row dense class="mb-4">
             <v-col v-for="card in statCards" :key="card.label" cols="6" md="3">
-                <v-card rounded="xl" flat border class="h-100">
+                <v-card rounded="xl" flat border class="fill-height">
                     <v-card-text class="pa-3 pa-md-4 d-flex align-center ga-3">
                         <v-avatar :style="{ backgroundColor: card.bg }" size="44" class="flex-shrink-0">
                             <v-icon :icon="card.icon" :color="card.color" size="24" />
@@ -131,7 +131,7 @@ const chipColors = ['primary', 'success', 'purple', 'warning', 'info'];
 
         <v-row dense class="mb-4">
             <v-col cols="12" lg="8">
-                <v-card rounded="xl" flat border class="h-100">
+                <v-card rounded="xl" flat border class="fill-height">
                     <v-card-title class="d-flex align-center justify-space-between px-4 pt-4 pb-1">
                         <div class="d-flex align-center ga-2 text-subtitle-1 font-weight-bold">
                             <v-icon icon="mdi-chart-areaspline" color="primary" size="20" />
@@ -147,7 +147,7 @@ const chipColors = ['primary', 'success', 'purple', 'warning', 'info'];
                                     Rate: <strong class="text-primary">{{ activePoint.rate }}%</strong> ({{ activePoint.total }} records)
                                 </span>
                             </div>
-                            <svg viewBox="0 0 560 165" class="w-100" style="height: 180px; overflow: visible">
+                            <svg viewBox="0 0 560 165" style="width: 100%; height: 180px; overflow: visible">
                                 <defs>
                                     <linearGradient id="samsArea" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="0%" stop-color="#2563eb" stop-opacity="0.28" />
@@ -182,7 +182,7 @@ const chipColors = ['primary', 'success', 'purple', 'warning', 'info'];
             </v-col>
 
             <v-col cols="12" lg="4">
-                <v-card rounded="xl" flat border class="h-100">
+                <v-card rounded="xl" flat border class="fill-height">
                     <v-card-title class="d-flex align-center ga-2 text-subtitle-1 font-weight-bold px-4 pt-4 pb-2">
                         <v-icon icon="mdi-lightning-bolt" color="warning" size="20" />
                         Quick Actions
@@ -193,8 +193,8 @@ const chipColors = ['primary', 'success', 'purple', 'warning', 'info'];
                                 <v-card
                                     rounded="lg"
                                     flat
-                                    :style="{ backgroundColor: qa.bg, cursor: 'pointer' }"
-                                    class="pa-3 text-center h-100 d-flex flex-column align-center justify-center"
+                                    :style="{ backgroundColor: qa.bg, cursor: 'pointer', height: '100%' }"
+                                    class="pa-3 text-center d-flex flex-column align-center justify-center"
                                     @click="router.push(qa.href)"
                                 >
                                     <v-icon :icon="qa.icon" :color="qa.color" size="26" class="mb-2" />
@@ -209,7 +209,7 @@ const chipColors = ['primary', 'success', 'purple', 'warning', 'info'];
 
         <v-row dense>
             <v-col cols="12" lg="6">
-                <v-card rounded="xl" flat border class="h-100">
+                <v-card rounded="xl" flat border class="fill-height">
                     <v-card-title class="d-flex align-center justify-space-between px-4 pt-4 pb-1">
                         <div class="d-flex align-center ga-2 text-subtitle-1 font-weight-bold">
                             <v-icon icon="mdi-clock-outline" color="primary" size="20" />
@@ -240,7 +240,7 @@ const chipColors = ['primary', 'success', 'purple', 'warning', 'info'];
             </v-col>
 
             <v-col cols="12" lg="6">
-                <v-card rounded="xl" flat border class="h-100">
+                <v-card rounded="xl" flat border class="fill-height">
                     <v-card-title class="d-flex align-center justify-space-between px-4 pt-4 pb-1">
                         <div class="d-flex align-center ga-2 text-subtitle-1 font-weight-bold">
                             <v-icon icon="mdi-calendar-today" color="primary" size="20" />

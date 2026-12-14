@@ -2,6 +2,7 @@
 
 use App\Models\Section;
 use App\Models\User;
+use App\Notifications\RegistrationConfirmedNotification;
 use Illuminate\Support\Facades\Notification;
 
 test('api login, registration, confirmation, and dashboard work with sanctum tokens', function () {
@@ -61,4 +62,19 @@ test('api login, registration, confirmation, and dashboard work with sanctum tok
     $this->withToken($studentLogin['token'])
         ->postJson('/api/logout')
         ->assertOk();
+
+    // Admin resetting password emails the new numeric temporary password
+    $resetRes = $this->withToken($adminLogin['token'])
+        ->putJson("/api/school/users/{$pending->id}/password")
+        ->assertOk()
+        ->json();
+
+    expect($resetRes['email_sent'])->toBeTrue()
+        ->and($resetRes['generated']['password'])->toMatch('/^\d{10}$/');
+
+    Notification::assertSentTo(
+        $pending,
+        RegistrationConfirmedNotification::class,
+        fn (RegistrationConfirmedNotification $n) => $n->temporaryPassword === $resetRes['generated']['password'],
+    );
 });
