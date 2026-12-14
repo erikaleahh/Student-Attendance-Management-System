@@ -1,2 +1,39 @@
 @layer theme, base, components, vuetify-core, vuetify-components, vuetify-overrides, utilities, vuetify-utilities;
-@import 'tailwindcss';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+:root {
+    --sams-navy: #0f2544;
+    --sams-navy-deep: #081528;
+    --sams-blue: #1d63dc;
+    --sams-bg: #f4f7fb;
+    --sams-border: #e2e8f0;
+}
+
+html,
+body {
+    background-color: var(--sams-bg);
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+.sams-nav-active {
+    background-color: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+}
+
+.v-table thead th {
+    background-color: #f8fafc !important;
+    border-bottom: 1px solid var(--sams-border) !important;
+    color: #475569 !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    white-space: nowrap;
+}

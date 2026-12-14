@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useDisplay } from 'vuetify';
+import PageHeader from '@/components/common/PageHeader.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { api, firstError } from '@/lib/api';
 import { authState, fetchMe, showGenerated } from '@/stores/auth';
@@ -84,7 +85,11 @@ const deleteUser = async (u: UserRow) => {
 
 <template>
     <SchoolLayout>
-        <h1 class="text-h5 mb-4">User Accounts</h1>
+        <PageHeader
+            title="User Accounts"
+            subtitle="Approve registrations, manage roles, and reset temporary passwords."
+            icon="mdi-account-key-outline"
+        />
 
         <v-alert v-if="error" type="error" class="mb-4" :text="error" />
 
@@ -159,7 +164,7 @@ const deleteUser = async (u: UserRow) => {
         </v-card>
 
         <div v-else class="d-flex flex-column ga-3">
-            <v-card v-for="u in filtered" :key="u.id" variant="elevated">
+            <v-card v-for="u in filtered" :key="u.id">
                 <v-card-text class="pb-2">
                     <div class="d-flex align-start justify-space-between ga-2">
                         <div class="min-w-0">

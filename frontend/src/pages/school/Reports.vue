@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
+import PageHeader from '@/components/common/PageHeader.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { api, apiUrl, getToken } from '@/lib/api';
 
@@ -90,7 +91,12 @@ const rateColor = (r: number) => (r >= 90 ? 'success' : r >= 75 ? 'warning' : 'e
 
 <template>
     <SchoolLayout>
-        <h1 class="text-h5 mb-4 d-print-none">Attendance Report</h1>
+        <PageHeader
+            title="Attendance Report"
+            subtitle="Filter, review, and export attendance summaries."
+            icon="mdi-chart-box-outline"
+            class="d-print-none"
+        />
 
         <v-card class="mb-6 d-print-none">
             <v-card-text>
@@ -146,7 +152,7 @@ const rateColor = (r: number) => (r >= 90 ? 'success' : r >= 75 ? 'warning' : 'e
         </v-card>
 
         <div v-else class="d-flex flex-column ga-2">
-            <v-card v-for="r in rows" :key="r.id" variant="elevated">
+            <v-card v-for="r in rows" :key="r.id">
                 <v-card-text class="py-3">
                     <div class="d-flex align-start justify-space-between ga-2 mb-2">
                         <div class="min-w-0">

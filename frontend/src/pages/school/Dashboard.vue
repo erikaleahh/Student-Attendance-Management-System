@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import EmptyState from '@/components/common/EmptyState.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { api } from '@/lib/api';
 import { authState } from '@/stores/auth';
@@ -60,36 +61,9 @@ const quickActions = computed(() => [
     },
 ]);
 
-const chartPoints = computed(() => {
-    const data = trend.value;
-    if (!data.length) return [];
-    const w = 560;
-    const padX = 24;
-    const padY = 16;
-    const usableW = w - padX * 2;
-    const usableH = 150 - padY * 2;
-
-    return data.map((d, i) => {
-        const x = data.length === 1 ? w / 2 : padX + (i / (data.length - 1)) * usableW;
-        const y = padY + usableH - (Math.max(0, Math.min(100, d.rate)) / 100) * usableH;
-        return { ...d, x, y };
-    });
-});
-
-const polylinePoints = computed(() => chartPoints.value.map((p) => `${p.x},${p.y}`).join(' '));
-const areaPoints = computed(() => {
-    if (!chartPoints.value.length) return '';
-    const first = chartPoints.value[0];
-    const last = chartPoints.value[chartPoints.value.length - 1];
-    return `${first.x},134 ${polylinePoints.value} ${last.x},134`;
-});
-
-const hoveredIndex = ref<number | null>(null);
-const activePoint = computed(() =>
-    hoveredIndex.value !== null
-        ? chartPoints.value[hoveredIndex.value]
-        : (chartPoints.value[chartPoints.value.length - 1] ?? null),
-);
+const sparklineValues = computed(() => trend.value.map((d) => d.rate));
+const sparklineLabels = computed(() => trend.value.map((d) => d.date.slice(5)));
+const latestPoint = computed(() => (trend.value.length ? trend.value[trend.value.length - 1] : null));
 
 const chipColors = ['primary', 'success', 'purple', 'warning', 'info'];
 </script>
@@ -140,43 +114,33 @@ const chipColors = ['primary', 'success', 'purple', 'warning', 'info'];
                         <v-chip size="small" color="primary" variant="tonal">Last 7 Days</v-chip>
                     </v-card-title>
                     <v-card-text class="px-4 pb-4">
-                        <div v-if="chartPoints.length">
-                            <div v-if="activePoint" class="d-flex align-center justify-space-between text-caption mb-2">
-                                <span class="text-medium-emphasis">Date: <strong>{{ activePoint.date }}</strong></span>
+                        <div v-if="trend.length">
+                            <div v-if="latestPoint" class="d-flex align-center justify-space-between text-caption mb-3">
+                                <span class="text-medium-emphasis">
+                                    Latest: <strong>{{ latestPoint.date }}</strong>
+                                </span>
                                 <span>
-                                    Rate: <strong class="text-primary">{{ activePoint.rate }}%</strong> ({{ activePoint.total }} records)
+                                    Rate: <strong class="text-primary tabular-nums">{{ latestPoint.rate }}%</strong>
+                                    ({{ latestPoint.total }} records)
                                 </span>
                             </div>
-                            <svg viewBox="0 0 560 165" style="width: 100%; height: 180px; overflow: visible">
-                                <defs>
-                                    <linearGradient id="samsArea" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stop-color="#2563eb" stop-opacity="0.28" />
-                                        <stop offset="100%" stop-color="#2563eb" stop-opacity="0.02" />
-                                    </linearGradient>
-                                </defs>
-                                <line v-for="y in [16, 45.5, 75, 104.5, 134]" :key="y" x1="24" :y1="y" x2="536" :y2="y" stroke="#e5e7eb" stroke-dasharray="3 3" />
-                                <polygon :points="areaPoints" fill="url(#samsArea)" />
-                                <polyline fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" :points="polylinePoints" />
-                                <g v-for="(p, idx) in chartPoints" :key="p.date">
-                                    <circle
-                                        :cx="p.x"
-                                        :cy="p.y"
-                                        r="5"
-                                        fill="#ffffff"
-                                        stroke="#2563eb"
-                                        stroke-width="2.5"
-                                        style="cursor: pointer"
-                                        @mouseenter="hoveredIndex = idx"
-                                    />
-                                    <text :x="p.x" y="156" text-anchor="middle" font-size="10" fill="#6b7280">
-                                        {{ p.date.slice(5) }}
-                                    </text>
-                                </g>
-                            </svg>
+                            <v-sparkline
+                                :model-value="sparklineValues"
+                                :labels="sparklineLabels"
+                                color="primary"
+                                line-width="3"
+                                padding="12"
+                                smooth
+                                auto-draw
+                                height="140"
+                            />
                         </div>
-                        <div v-else class="text-center text-medium-emphasis py-10">
-                            No attendance sessions recorded in the last 7 days yet.
-                        </div>
+                        <EmptyState
+                            v-else
+                            icon="mdi-chart-timeline-variant"
+                            title="No recent attendance sessions"
+                            description="No attendance sessions recorded in the last 7 days yet."
+                        />
                     </v-card-text>
                 </v-card>
             </v-col>

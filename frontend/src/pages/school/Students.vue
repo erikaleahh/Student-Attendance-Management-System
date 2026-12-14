@@ -2,6 +2,8 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useDisplay } from 'vuetify';
 import { useRequiredFields } from '@/composables/useRequiredFields';
+import ConfirmDialog from '@/components/common/ConfirmDialog.vue';
+import PageHeader from '@/components/common/PageHeader.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { api, firstError } from '@/lib/api';
 import { authState, showGenerated } from '@/stores/auth';
@@ -57,27 +59,57 @@ const add = async () => {
     }
 };
 
-const remove = async (id: number) => {
-    if (!confirm('Deactivate this student?')) return;
+const confirmDelete = ref(false);
+const studentToDeleteId = ref<number | null>(null);
+const deleting = ref(false);
+
+const remove = (id: number) => {
+    studentToDeleteId.value = id;
+    confirmDelete.value = true;
+};
+
+const executeDelete = async () => {
+    if (studentToDeleteId.value === null) return;
     alertError.value = '';
+    deleting.value = true;
     try {
-        await api.delete(`/school/students/${id}`);
+        await api.delete(`/school/students/${studentToDeleteId.value}`);
+        confirmDelete.value = false;
+        studentToDeleteId.value = null;
         await load();
     } catch (err) {
         alertError.value = firstError(err);
+    } finally {
+        deleting.value = false;
     }
 };
 
-const createLogin = async (id: number) => {
-    const email = prompt('Student login email:');
-    if (!email) return;
+const loginDialog = ref(false);
+const loginStudentId = ref<number | null>(null);
+const loginEmail = ref('');
+const creatingLogin = ref(false);
+
+const createLogin = (id: number) => {
+    loginStudentId.value = id;
+    loginEmail.value = '';
+    loginDialog.value = true;
+};
+
+const submitLogin = async () => {
+    if (!loginStudentId.value || !loginEmail.value.trim()) return;
     alertError.value = '';
+    creatingLogin.value = true;
     try {
-        const res = await api.post<{ generated: any }>(`/school/students/${id}/login`, { email });
+        const res = await api.post<{ generated: any }>(`/school/students/${loginStudentId.value}/login`, {
+            email: loginEmail.value.trim(),
+        });
+        loginDialog.value = false;
         showGenerated(res.generated);
         await load();
     } catch (err) {
         alertError.value = firstError(err);
+    } finally {
+        creatingLogin.value = false;
     }
 };
 
@@ -94,7 +126,11 @@ const updateSection = async (id: number, section_id: number | null) => {
 
 <template>
     <SchoolLayout>
-        <h1 class="text-h5 mb-4">Students</h1>
+        <PageHeader
+            title="Students"
+            subtitle="Manage student roster, section assignments, and portal logins."
+            icon="mdi-account-school-outline"
+        />
 
         <v-card v-if="isAdmin" class="mb-6">
             <v-alert v-if="req.message.value" type="warning" class="mb-4" :text="req.message.value" />
@@ -110,7 +146,7 @@ const updateSection = async (id: number, section_id: number | null) => {
                     <v-col cols="12" md="3">
                         <v-select v-model="form.gender" :items="['Male', 'Female', 'Other']" label="Gender" />
                     </v-col>
-                    <v-col cols="12" md="4">
+                    <v-col cols="12" md="3">
                         <v-select
                             v-model="form.section_id"
                             :items="sections"
@@ -120,10 +156,10 @@ const updateSection = async (id: number, section_id: number | null) => {
                             :error-messages="req.err('section_id')"
                         />
                     </v-col>
-                    <v-col cols="12" md="6">
+                    <v-col cols="12" md="9">
                         <v-text-field v-model="form.email" label="Login email (optional, a temporary password is generated)" />
                     </v-col>
-                    <v-col cols="12" md="2" class="d-flex align-center">
+                    <v-col cols="12" md="3" class="d-flex align-center">
                         <v-btn color="primary" :block="!mdAndUp" :loading="processing" @click="add">Add</v-btn>
                     </v-col>
                 </v-row>
@@ -173,7 +209,7 @@ const updateSection = async (id: number, section_id: number | null) => {
         </v-card>
 
         <div v-else class="d-flex flex-column ga-3">
-            <v-card v-for="s in students" :key="s.id" variant="elevated">
+            <v-card v-for="s in students" :key="s.id">
                 <v-card-text class="pb-2">
                     <div class="d-flex align-start justify-space-between ga-2">
                         <div class="min-w-0">
@@ -212,5 +248,34 @@ const updateSection = async (id: number, section_id: number | null) => {
                 </v-card-actions>
             </v-card>
         </div>
+        <ConfirmDialog
+            v-model="confirmDelete"
+            title="Deactivate Student"
+            message="Are you sure you want to deactivate this student?"
+            confirm-text="Deactivate"
+            :loading="deleting"
+            @confirm="executeDelete"
+        />
+
+        <v-dialog v-model="loginDialog" max-width="440">
+            <v-card>
+                <v-card-title class="pt-5 px-6 text-h6 font-weight-bold">Create Student Login</v-card-title>
+                <v-card-text class="px-6 pt-2 pb-4">
+                    <v-text-field
+                        v-model="loginEmail"
+                        type="email"
+                        label="Student login email"
+                        prepend-inner-icon="mdi-email-outline"
+                        autofocus
+                    />
+                </v-card-text>
+                <v-card-actions class="px-6 pb-5 pt-0 justify-end ga-2">
+                    <v-btn variant="text" :disabled="creatingLogin" @click="loginDialog = false">Cancel</v-btn>
+                    <v-btn color="primary" variant="flat" :loading="creatingLogin" @click="submitLogin">
+                        Create Login
+                    </v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
     </SchoolLayout>
 </template>

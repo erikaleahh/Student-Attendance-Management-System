@@ -2,6 +2,8 @@
 import { onMounted, reactive, ref } from 'vue';
 import { useDisplay } from 'vuetify';
 import { useRequiredFields } from '@/composables/useRequiredFields';
+import ConfirmDialog from '@/components/common/ConfirmDialog.vue';
+import PageHeader from '@/components/common/PageHeader.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { api, firstError } from '@/lib/api';
 
@@ -109,21 +111,39 @@ const saveEdit = async () => {
     }
 };
 
-const remove = async (id: number) => {
-    if (!confirm('Delete this schedule?')) return;
+const confirmDelete = ref(false);
+const scheduleToDeleteId = ref<number | null>(null);
+const deleting = ref(false);
+
+const remove = (id: number) => {
+    scheduleToDeleteId.value = id;
+    confirmDelete.value = true;
+};
+
+const executeDelete = async () => {
+    if (scheduleToDeleteId.value === null) return;
     deleteError.value = '';
+    deleting.value = true;
     try {
-        await api.delete(`/school/schedules/${id}`);
+        await api.delete(`/school/schedules/${scheduleToDeleteId.value}`);
+        confirmDelete.value = false;
+        scheduleToDeleteId.value = null;
         await load();
     } catch (err) {
         deleteError.value = firstError(err);
+    } finally {
+        deleting.value = false;
     }
 };
 </script>
 
 <template>
     <SchoolLayout>
-        <h1 class="text-h5 mb-4">{{ isAdmin ? 'Class Schedules' : 'My Schedules' }}</h1>
+        <PageHeader
+            :title="isAdmin ? 'Class Schedules' : 'My Schedules'"
+            subtitle="View and manage class meeting days, times, and rooms."
+            icon="mdi-calendar-clock-outline"
+        />
 
         <v-card v-if="isAdmin" class="mb-6">
             <v-card-title>Add schedule</v-card-title>
@@ -186,7 +206,7 @@ const remove = async (id: number) => {
         </v-card>
 
         <div v-else class="d-flex flex-column ga-3">
-            <v-card v-for="s in schedules" :key="s.id" variant="elevated">
+            <v-card v-for="s in schedules" :key="s.id">
                 <v-card-text class="pb-2">
                     <div class="text-subtitle-1 font-weight-medium">{{ s.subject }}</div>
                     <div class="text-body-2 text-medium-emphasis">{{ s.section }} · {{ s.teacher }}</div>
@@ -229,5 +249,13 @@ const remove = async (id: number) => {
                 </v-card-actions>
             </v-card>
         </v-dialog>
+        <ConfirmDialog
+            v-model="confirmDelete"
+            title="Delete Schedule"
+            message="Are you sure you want to delete this class schedule?"
+            confirm-text="Delete"
+            :loading="deleting"
+            @confirm="executeDelete"
+        />
     </SchoolLayout>
 </template>

@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useDisplay } from 'vuetify';
+import EmptyState from '@/components/common/EmptyState.vue';
+import PageHeader from '@/components/common/PageHeader.vue';
+import StatusChip from '@/components/common/StatusChip.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { api } from '@/lib/api';
 
@@ -44,11 +47,13 @@ const color = (s: string) =>
 
 <template>
     <SchoolLayout>
-        <h1 class="text-h5 mb-1">
-            My Attendance
-            <span v-if="student" class="text-medium-emphasis">({{ student }})</span>
-        </h1>
-        <div v-if="section" class="text-medium-emphasis mb-4">Section: {{ section }}</div>
+        <PageHeader
+            :title="student ? `My Attendance (${student})` : 'My Attendance'"
+            :subtitle="section ? `Section: ${section}` : 'View your attendance summary, classes, and recent records.'"
+            icon="mdi-clipboard-check-outline"
+        />
+
+        <v-progress-linear v-if="!loaded" indeterminate color="primary" class="mb-4 rounded" />
 
         <v-alert
             v-if="loaded && !linked"
@@ -96,7 +101,7 @@ const color = (s: string) =>
                 </v-table>
             </v-card>
             <div v-else class="d-flex flex-column ga-2 mb-6">
-                <v-card v-for="c in classes" :key="c.id" variant="elevated">
+                <v-card v-for="c in classes" :key="c.id">
                     <v-card-text class="py-3">
                         <div class="text-subtitle-2 font-weight-medium">
                             {{ c.subject }} <span class="text-medium-emphasis">({{ c.code }})</span>
@@ -136,7 +141,7 @@ const color = (s: string) =>
                 </v-table>
             </v-card>
             <div v-else class="d-flex flex-column ga-2">
-                <v-card v-for="r in records" :key="r.id" variant="elevated">
+                <v-card v-for="r in records" :key="r.id">
                     <v-card-text class="py-3 d-flex align-center justify-space-between ga-2">
                         <div class="min-w-0">
                             <div class="text-subtitle-2 font-weight-medium text-truncate">{{ r.subject }}</div>

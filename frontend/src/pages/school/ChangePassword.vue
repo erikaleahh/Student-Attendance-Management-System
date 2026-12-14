@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useDisplay } from 'vuetify';
 import { useRequiredFields } from '@/composables/useRequiredFields';
+import PageHeader from '@/components/common/PageHeader.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { api, firstError } from '@/lib/api';
 import { authState } from '@/stores/auth';
@@ -47,7 +48,11 @@ const save = async () => {
 
 <template>
     <SchoolLayout>
-        <h1 class="text-h5 mb-4">Change Password</h1>
+        <PageHeader
+            title="Change Password"
+            subtitle="Update your account password to keep your access secure."
+            icon="mdi-lock-outline"
+        />
 
         <v-alert
             v-if="forced"
@@ -59,7 +64,7 @@ const save = async () => {
         <v-alert v-if="errorMessage" type="error" class="mb-4" :text="errorMessage" />
 
         <v-card max-width="480" style="width: 100%">
-            <v-card-text>
+            <v-card-text class="d-flex flex-column ga-4 pa-6">
                 <v-alert v-if="req.message.value" type="warning" density="compact" class="mb-3" :text="req.message.value" />
                 <v-text-field
                     v-model="form.current_password"

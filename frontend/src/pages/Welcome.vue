@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Eye, EyeOff, GraduationCap, Lock, LogIn, Mail } from '@lucide/vue';
 import { reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { firstError } from '@/lib/api';
@@ -37,135 +36,139 @@ const submit = async () => {
 </script>
 
 <template>
-    <div class="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#081528] p-4 sm:p-6">
-        <div class="pointer-events-none absolute -top-28 -left-28 h-80 w-80 rounded-full bg-[#13294b]/60" />
-        <div class="pointer-events-none absolute -right-24 -bottom-24 h-72 w-72 rounded-full bg-[#13294b]/50" />
+    <v-app theme="light">
+        <v-main
+            class="d-flex align-center justify-center pa-4 pa-sm-6"
+            style="min-height: 100vh; background-color: #081528"
+        >
+            <v-card max-width="920" width="100%" rounded="xl" elevation="12" border="0" class="overflow-hidden">
+                <v-row no-gutters>
+                    <v-col cols="12" md="6" class="pa-6 pa-sm-10 d-flex flex-column justify-center bg-surface">
+                        <div class="d-flex align-center ga-3 mb-6">
+                            <v-avatar color="secondary" size="44" rounded="lg">
+                                <v-icon icon="mdi-school" size="24" color="white" />
+                            </v-avatar>
+                            <div>
+                                <div class="text-h6 font-weight-bold text-secondary" style="line-height: 1.15">
+                                    SAMS
+                                </div>
+                                <div class="text-caption text-medium-emphasis" style="line-height: 1.25">
+                                    Student Attendance Management System
+                                </div>
+                            </div>
+                        </div>
 
-        <main class="relative z-10 grid w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl md:grid-cols-2">
-            <div class="flex flex-col justify-center p-6 sm:p-10">
-                <div class="mb-6 flex items-center gap-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0f2544] text-white">
-                        <GraduationCap class="h-6 w-6" />
-                    </div>
-                    <div>
-                        <div class="text-xl font-bold tracking-tight text-[#0f2544]">SAMS</div>
-                        <div class="text-xs leading-tight text-slate-500">
+                        <v-divider class="mb-6" />
+
+                        <div v-if="authState.user" class="d-flex flex-column ga-4">
+                            <div>
+                                <h1 class="text-h6 font-weight-bold text-high-emphasis">
+                                    Welcome back, {{ authState.user.name }}
+                                </h1>
+                                <p class="text-body-2 text-medium-emphasis mt-1 mb-0">
+                                    You are already signed in. Continue to your dashboard to manage or view attendance.
+                                </p>
+                            </div>
+                            <v-btn
+                                color="primary"
+                                size="large"
+                                block
+                                prepend-icon="mdi-view-dashboard-outline"
+                                @click="goDashboard"
+                            >
+                                Go to Dashboard
+                            </v-btn>
+                        </div>
+
+                        <template v-else>
+                            <div class="mb-5">
+                                <h1 class="text-h6 font-weight-bold text-high-emphasis">Sign in to SAMS</h1>
+                                <p class="text-body-2 text-medium-emphasis mt-1 mb-0">
+                                    Access your account to manage attendance, schedules, and reports.
+                                </p>
+                            </div>
+
+                            <v-alert v-if="errorMessage" type="error" class="mb-4" density="compact">
+                                {{ errorMessage }}
+                            </v-alert>
+
+                            <v-form @submit.prevent="submit" class="d-flex flex-column ga-4">
+                                <v-text-field
+                                    v-model="form.email"
+                                    type="email"
+                                    label="Email address"
+                                    prepend-inner-icon="mdi-email-outline"
+                                    autocomplete="email"
+                                    required
+                                />
+
+                                <v-text-field
+                                    v-model="form.password"
+                                    :type="showPassword ? 'text' : 'password'"
+                                    label="Password"
+                                    prepend-inner-icon="mdi-lock-outline"
+                                    :append-inner-icon="showPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
+                                    autocomplete="current-password"
+                                    required
+                                    @click:append-inner="showPassword = !showPassword"
+                                />
+
+                                <v-btn
+                                    type="submit"
+                                    color="primary"
+                                    size="large"
+                                    block
+                                    :loading="processing"
+                                    prepend-icon="mdi-login"
+                                    class="mt-1"
+                                >
+                                    Log in
+                                </v-btn>
+
+                                <div class="d-flex align-center ga-3 my-1">
+                                    <v-divider />
+                                    <span class="text-caption text-medium-emphasis">or</span>
+                                    <v-divider />
+                                </div>
+
+                                <div class="text-center text-body-2 text-medium-emphasis">
+                                    Don't have an account?
+                                    <router-link
+                                        to="/register"
+                                        class="text-primary font-weight-medium text-decoration-none"
+                                    >
+                                        Register
+                                    </router-link>
+                                </div>
+                            </v-form>
+                        </template>
+                    </v-col>
+
+                    <v-col
+                        cols="12"
+                        md="6"
+                        class="d-none d-md-flex flex-column align-center justify-center pa-10 text-center text-white"
+                        style="background: linear-gradient(155deg, #0b1c38 0%, #0f2851 55%, #123b82 100%)"
+                    >
+                        <v-avatar color="rgba(255, 255, 255, 0.12)" size="96" rounded="xl" class="mb-5">
+                            <v-icon icon="mdi-school-outline" size="52" color="white" />
+                        </v-avatar>
+                        <div class="text-h3 font-weight-bold text-white" style="letter-spacing: -0.02em">SAMS</div>
+                        <v-divider
+                            color="rgba(147, 197, 253, 0.45)"
+                            thickness="2"
+                            class="my-4"
+                            style="width: 112px"
+                        />
+                        <div
+                            class="text-caption font-weight-semibold text-blue-lighten-4 text-uppercase"
+                            style="letter-spacing: 0.2em; max-width: 260px"
+                        >
                             Student Attendance<br />Management System
                         </div>
-                    </div>
-                </div>
-
-                <div class="mb-6 h-px bg-slate-200" />
-
-                <div v-if="authState.user" class="space-y-4">
-                    <div>
-                        <h1 class="text-xl font-bold text-slate-900">Welcome back, {{ authState.user.name }}</h1>
-                        <p class="mt-1 text-sm text-slate-500">
-                            You are already signed in. Continue to your dashboard to manage or view attendance.
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        class="w-full rounded-lg bg-[#1d63dc] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1552bd]"
-                        @click="goDashboard"
-                    >
-                        Go to Dashboard
-                    </button>
-                </div>
-
-                <template v-else>
-                    <div class="mb-5">
-                        <h1 class="text-xl font-bold text-slate-900">Let's get started</h1>
-                        <p class="mt-1 text-sm text-slate-500">Access your account to manage attendance and more.</p>
-                    </div>
-
-                    <div
-                        v-if="errorMessage"
-                        class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-                    >
-                        {{ errorMessage }}
-                    </div>
-
-                    <form @submit.prevent="submit" class="flex flex-col gap-4">
-                        <div class="relative">
-                            <Mail class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                            <input
-                                v-model="form.email"
-                                type="email"
-                                required
-                                autocomplete="email"
-                                placeholder="Email address"
-                                class="w-full rounded-lg border border-slate-300 py-2.5 pr-3 pl-9 text-sm text-slate-900 focus:border-[#1d63dc] focus:outline-none"
-                            />
-                        </div>
-
-                        <div class="relative">
-                            <Lock class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                            <input
-                                v-model="form.password"
-                                :type="showPassword ? 'text' : 'password'"
-                                required
-                                autocomplete="current-password"
-                                placeholder="Password"
-                                class="w-full rounded-lg border border-slate-300 py-2.5 pr-10 pl-9 text-sm text-slate-900 focus:border-[#1d63dc] focus:outline-none"
-                            />
-                            <button
-                                type="button"
-                                class="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                                @click="showPassword = !showPassword"
-                            >
-                                <EyeOff v-if="showPassword" class="h-4 w-4" />
-                                <Eye v-else class="h-4 w-4" />
-                            </button>
-                        </div>
-
-                        <button
-                            type="submit"
-                            :disabled="processing"
-                            class="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-[#1d63dc] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1552bd] disabled:opacity-60"
-                        >
-                            <LogIn class="h-4 w-4" />
-                            {{ processing ? 'Logging in...' : 'Log in' }}
-                        </button>
-
-                        <div class="relative my-1 flex items-center justify-center">
-                            <div class="h-px w-full bg-slate-200" />
-                            <span class="bg-white px-3 text-xs text-slate-400">or</span>
-                            <div class="h-px w-full bg-slate-200" />
-                        </div>
-
-                        <div class="text-center text-sm text-slate-600">
-                            Don't have an account?
-                            <router-link to="/register" class="font-medium text-[#1d63dc] hover:underline">
-                                Register
-                            </router-link>
-                        </div>
-                    </form>
-                </template>
-            </div>
-
-            <div
-                class="relative hidden flex-col items-center justify-center overflow-hidden p-10 text-center text-white md:flex"
-                style="background: linear-gradient(155deg, #0b1c38 0%, #0f2851 55%, #123b82 100%)"
-            >
-                <svg
-                    viewBox="0 0 400 140"
-                    preserveAspectRatio="none"
-                    class="pointer-events-none absolute right-0 bottom-0 left-0 h-36 w-full"
-                >
-                    <path d="M0,95 C110,45 250,125 400,55 L400,140 L0,140 Z" fill="#1d4ed8" fill-opacity="0.45" />
-                    <path d="M0,115 C140,70 280,130 400,80 L400,140 L0,140 Z" fill="#2563eb" fill-opacity="0.55" />
-                </svg>
-
-                <div class="relative z-10 flex flex-col items-center">
-                    <GraduationCap class="mb-3 h-24 w-24 text-white" stroke-width="1.75" />
-                    <div class="text-5xl font-extrabold tracking-tight text-white">SAMS</div>
-                    <div class="my-4 h-0.5 w-28 bg-blue-400/50" />
-                    <div class="max-w-xs text-xs font-semibold tracking-[0.22em] text-blue-100 uppercase">
-                        Student Attendance<br />Management System
-                    </div>
-                </div>
-            </div>
-        </main>
-    </div>
+                    </v-col>
+                </v-row>
+            </v-card>
+        </v-main>
+    </v-app>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useDisplay } from 'vuetify';
+import PageHeader from '@/components/common/PageHeader.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { api } from '@/lib/api';
 
@@ -30,7 +31,11 @@ const color = (status: string) =>
 
 <template>
     <SchoolLayout>
-        <h1 class="text-h5 mb-4">Attendance Records (latest 200)</h1>
+        <PageHeader
+            title="Attendance Records"
+            subtitle="Latest 200 recorded attendance entries."
+            icon="mdi-table"
+        />
 
         <v-card v-if="mdAndUp">
             <v-table density="comfortable">
@@ -62,7 +67,7 @@ const color = (status: string) =>
         </v-card>
 
         <div v-else class="d-flex flex-column ga-2">
-            <v-card v-for="r in records" :key="r.id" variant="elevated">
+            <v-card v-for="r in records" :key="r.id">
                 <v-card-text class="py-3">
                     <div class="d-flex align-start justify-space-between ga-2">
                         <div class="min-w-0">

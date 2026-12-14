@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { GraduationCap } from '@lucide/vue';
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { api, firstError } from '@/lib/api';
 
 interface SectionOption {
@@ -17,13 +16,20 @@ const form = reactive({
     last_name: '',
     middle_name: '',
     gender: '',
-    section_id: '' as string | number,
+    section_id: null as number | null,
     email: '',
 });
 
 const processing = ref(false);
 const errorMessage = ref('');
 const successMessage = ref('');
+
+const sectionItems = computed(() =>
+    sections.value.map((s) => ({
+        title: `${s.section_name} (${s.year_level} · ${s.school_year})`,
+        value: s.id,
+    })),
+);
 
 onMounted(async () => {
     try {
@@ -45,7 +51,7 @@ const submit = async () => {
         form.last_name = '';
         form.middle_name = '';
         form.gender = '';
-        form.section_id = '';
+        form.section_id = null;
         form.email = '';
     } catch (err) {
         errorMessage.value = firstError(err, 'Registration failed.');
@@ -56,133 +62,111 @@ const submit = async () => {
 </script>
 
 <template>
-    <div class="flex min-h-screen items-center justify-center bg-[#081528] p-4 sm:p-6">
-        <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
-            <div class="mb-5 flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0f2544] text-white">
-                    <GraduationCap class="h-5 w-5" />
-                </div>
-                <div>
-                    <h1 class="text-lg font-bold text-slate-900">Create an account</h1>
-                    <p class="text-xs text-slate-500">Register as a student or teacher</p>
-                </div>
-            </div>
-
-            <div
-                v-if="successMessage"
-                class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800"
-            >
-                {{ successMessage }}
-            </div>
-
-            <div
-                v-if="errorMessage"
-                class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-            >
-                {{ errorMessage }}
-            </div>
-
-            <form @submit.prevent="submit" class="flex flex-col gap-3.5">
-                <div class="grid grid-cols-2 gap-2">
-                    <button
-                        type="button"
-                        :class="
-                            form.role === 'student'
-                                ? 'bg-[#1d63dc] text-white'
-                                : 'border border-slate-300 bg-white text-slate-700'
-                        "
-                        class="rounded-lg py-2 text-sm font-medium"
-                        @click="form.role = 'student'"
-                    >
-                        Student
-                    </button>
-                    <button
-                        type="button"
-                        :class="
-                            form.role === 'teacher'
-                                ? 'bg-[#1d63dc] text-white'
-                                : 'border border-slate-300 bg-white text-slate-700'
-                        "
-                        class="rounded-lg py-2 text-sm font-medium"
-                        @click="form.role = 'teacher'"
-                    >
-                        Teacher
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <input
-                        v-model="form.first_name"
-                        type="text"
-                        required
-                        placeholder="First name"
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1d63dc] focus:outline-none"
-                    />
-                    <input
-                        v-model="form.last_name"
-                        type="text"
-                        required
-                        placeholder="Last name"
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1d63dc] focus:outline-none"
-                    />
-                </div>
-
-                <template v-if="form.role === 'student'">
-                    <div class="grid grid-cols-2 gap-3">
-                        <input
-                            v-model="form.middle_name"
-                            type="text"
-                            placeholder="Middle name (opt.)"
-                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1d63dc] focus:outline-none"
-                        />
-                        <select
-                            v-model="form.gender"
-                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1d63dc] focus:outline-none"
-                        >
-                            <option value="">Gender (opt.)</option>
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                            <option value="Other">Other</option>
-                        </select>
+    <v-app theme="light">
+        <v-main
+            class="d-flex align-center justify-center pa-4 pa-sm-6"
+            style="min-height: 100vh; background-color: #081528"
+        >
+            <v-card max-width="500" width="100%" rounded="xl" elevation="12" border="0" class="pa-6 pa-sm-8">
+                <div class="d-flex align-center ga-3 mb-5">
+                    <v-avatar color="secondary" size="42" rounded="lg">
+                        <v-icon icon="mdi-school" size="22" color="white" />
+                    </v-avatar>
+                    <div>
+                        <h1 class="text-h6 font-weight-bold text-high-emphasis" style="line-height: 1.2">
+                            Create an account
+                        </h1>
+                        <p class="text-caption text-medium-emphasis mb-0">
+                            Register as a student or teacher
+                        </p>
                     </div>
+                </div>
 
-                    <select
-                        v-if="sections.length > 0"
-                        v-model="form.section_id"
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1d63dc] focus:outline-none"
+                <v-alert v-if="successMessage" type="success" class="mb-4" density="compact">
+                    {{ successMessage }}
+                </v-alert>
+
+                <v-alert v-if="errorMessage" type="error" class="mb-4" density="compact">
+                    {{ errorMessage }}
+                </v-alert>
+
+                <v-form @submit.prevent="submit" class="d-flex flex-column ga-4">
+                    <v-btn-toggle
+                        v-model="form.role"
+                        mandatory
+                        color="primary"
+                        variant="outlined"
+                        divided
+                        style="width: 100%"
                     >
-                        <option value="">Section (assign later)</option>
-                        <option v-for="s in sections" :key="s.id" :value="s.id">
-                            {{ s.section_name }} ({{ s.year_level }} - {{ s.school_year }})
-                        </option>
-                    </select>
-                </template>
+                        <v-btn value="student" class="flex-grow-1" prepend-icon="mdi-account-school-outline">
+                            Student
+                        </v-btn>
+                        <v-btn value="teacher" class="flex-grow-1" prepend-icon="mdi-human-male-board">
+                            Teacher
+                        </v-btn>
+                    </v-btn-toggle>
 
-                <input
-                    v-model="form.email"
-                    type="email"
-                    required
-                    placeholder="Email address"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1d63dc] focus:outline-none"
-                />
+                    <v-row dense>
+                        <v-col cols="12" sm="6">
+                            <v-text-field v-model="form.first_name" label="First name" required />
+                        </v-col>
+                        <v-col cols="12" sm="6">
+                            <v-text-field v-model="form.last_name" label="Last name" required />
+                        </v-col>
+                    </v-row>
 
-                <p class="text-xs text-slate-500">
-                    Your numeric password will be auto-generated and emailed once an administrator confirms your account.
-                </p>
+                    <v-text-field v-model="form.middle_name" label="Middle name (optional)" />
 
-                <button
-                    type="submit"
-                    :disabled="processing"
-                    class="w-full rounded-lg bg-[#1d63dc] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1552bd] disabled:opacity-60"
-                >
-                    {{ processing ? 'Submitting...' : `Register as ${form.role}` }}
-                </button>
-            </form>
+                    <template v-if="form.role === 'student'">
+                        <v-row dense>
+                            <v-col cols="12" sm="6">
+                                <v-select
+                                    v-model="form.gender"
+                                    label="Gender"
+                                    :items="['Male', 'Female']"
+                                    required
+                                />
+                            </v-col>
+                            <v-col cols="12" sm="6">
+                                <v-select
+                                    v-model="form.section_id"
+                                    label="Section"
+                                    :items="sectionItems"
+                                    required
+                                />
+                            </v-col>
+                        </v-row>
+                    </template>
 
-            <div class="mt-4 text-center text-sm text-slate-600">
-                Already have an account?
-                <router-link to="/" class="font-medium text-[#1d63dc] hover:underline">Log in</router-link>
-            </div>
-        </div>
-    </div>
+                    <v-text-field
+                        v-model="form.email"
+                        type="email"
+                        label="Email address"
+                        prepend-inner-icon="mdi-email-outline"
+                        autocomplete="email"
+                        required
+                    />
+
+                    <v-btn
+                        type="submit"
+                        color="primary"
+                        size="large"
+                        block
+                        :loading="processing"
+                        prepend-icon="mdi-account-plus-outline"
+                    >
+                        Register
+                    </v-btn>
+
+                    <div class="text-center text-body-2 text-medium-emphasis mt-1">
+                        Already have an account?
+                        <router-link to="/" class="text-primary font-weight-medium text-decoration-none">
+                            Log in
+                        </router-link>
+                    </div>
+                </v-form>
+            </v-card>
+        </v-main>
+    </v-app>
 </template>

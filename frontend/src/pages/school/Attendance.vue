@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useDisplay } from 'vuetify';
+import PageHeader from '@/components/common/PageHeader.vue';
 import SchoolLayout from '@/layouts/SchoolLayout.vue';
 import { api, firstError } from '@/lib/api';
 
@@ -76,7 +77,11 @@ const save = async () => {
 
 <template>
     <SchoolLayout>
-        <h1 class="text-h5 mb-4">Take Attendance</h1>
+        <PageHeader
+            title="Take Attendance"
+            subtitle="Mark every student before saving. Teachers can edit records within 7 days with a reason."
+            icon="mdi-clipboard-check-outline"
+        />
 
         <v-card class="mb-6">
             <v-card-text>
